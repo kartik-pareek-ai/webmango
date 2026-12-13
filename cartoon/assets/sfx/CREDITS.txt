@@ -1,0 +1,14 @@
+Bundled sound effects - all CC0 (public domain dedication). No attribution is required; it is given anyway.
+
+whip-woosh-air.ogg    "Whoosh" by qubodup - https://freesound.org/people/qubodup/sounds/60013/ - CC0
+whip-woosh-low.ogg    "woosh" by florianreichelt - https://freesound.org/people/florianreichelt/sounds/683096/ - CC0
+dissolve-swish.ogg    "swoosh" by Halgrimm - https://freesound.org/people/Halgrimm/sounds/169867/ - CC0
+title-boom.ogg        "Dramatic Hit" by qubodup - https://freesound.org/people/qubodup/sounds/222517/ - CC0
+punch-hit-low.ogg     "lowFrequency_explosion_001" by Kenney (Sci-fi Sounds pack) - https://kenney.nl/assets/sci-fi-sounds - CC0
+punch-hit-body.ogg    "Oil Drum Soft Impact" by DeVern - https://freesound.org/people/DeVern/sounds/524817/ - CC0
+punch-riser.ogg       "Cinematic Riser #3 subtle" by BeaconStudio - https://freesound.org/people/BeaconStudio/sounds/859482/ - CC0
+kit-pop.ogg           "POP SFX Neutral" by ethernel0 - https://freesound.org/people/ethernel0/sounds/776016/ - CC0
+
+Story sounds (door knock, stamp, paper, train, rain, ...) and the music are NOT bundled: they are downloaded from
+Mixkit at render time into your own sounds/ and music/ folders, under the Mixkit Free Licenses
+(https://mixkit.co/license/). The film's CREDITS.txt lists each one used.

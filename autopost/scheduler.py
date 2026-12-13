@@ -291,7 +291,11 @@ def top_up(target: int | None = None) -> int:
         tries += 1
         print(f"[buffer] building video {len(pending_videos()) + made + 1}/{target}...")
         try:
-            dm_pipeline.build()
+            if config.get("PIPELINE", "dm").lower() == "film":
+                from . import film_pipeline
+                film_pipeline.build()
+            else:
+                dm_pipeline.build()
             made += 1
         except Exception as exc:  # noqa: BLE001 - ek build fail ho to din ruke nahi
             print(f"[buffer] build fail ({exc}); agla try...")
