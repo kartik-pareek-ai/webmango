@@ -5,21 +5,25 @@ Card types (priority):
   2. card.query + PEXELS_API_KEY/PIXABAY_API_KEY -> stock video clip
   3. fallback -> PIL text card (term + query)
 
-Timing: storyboard project ke build/timeline.json se scene start/duration.
-Overlay: final mp4 pe ffmpeg se top-third card, scene window me.
+Timing: build/timeline.json ke word timestamps se — card tab aata hai jab
+term actually bola jata hai (~0.4s pehle se ~1.2s baad tak), poore scene nahi.
+Close-up shots pe card skip (face cover na ho).
+
+Overlay: final mp4 pe ffmpeg se top-third card with dark label bar.
 """
 from __future__ import annotations
 
 import json
 import os
 import subprocess
-import sys
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
-CARD_W, CARD_H = 960, 440
+CARD_W, CARD_H, LABEL_H = 960, 420, 72
+CARD_Y = 0.07          # frame height fraction se top offset
 MAX_CARDS = 4
+SKIP_SHOTS = {"close-up", "extreme-close-up"}
 
 PEXELS_KEY = os.environ.get("PEXELS_API_KEY", "").strip()
 PIXABAY_KEY = os.environ.get("PIXABAY_API_KEY", "").strip()
@@ -30,30 +34,78 @@ def _ff(args: list[str]) -> None:
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def _scene_times(project: Path) -> dict[str, tuple[float, float]]:
-    """scene id -> (start, end) seconds, timeline.json se."""
+def _scene_rows(project: Path) -> dict[str, dict]:
+    """scene id -> timeline row (start, duration, voice_start, words)."""
     tl_path = project / "build" / "timeline.json"
     if not tl_path.exists():
         return {}
     tl = json.loads(tl_path.read_text(encoding="utf-8"))
-    out = {}
-    for row in tl.get("scenes", []):
-        out[row["id"]] = (float(row["start"]), float(row["start"]) + float(row["duration"]))
-    return out
+    return {r["id"]: r for r in tl.get("scenes", [])}
 
 
 def card_specs(sb: dict) -> list[dict]:
-    """Storyboard scenes se card specs nikaalo (max MAX_CARDS)."""
+    """Storyboard scenes se card specs nikaalo (max MAX_CARDS, close-up skip)."""
     specs = []
     for sc in sb.get("scenes", []):
+        if str(sc.get("shot") or "") in SKIP_SHOTS:
+            continue
         card = sc.get("card")
         if isinstance(card, dict) and card.get("term"):
             specs.append({"scene": sc.get("id"), "term": str(card["term"])[:40],
+                          "shot": str(sc.get("shot") or ""),
                           "url": str(card.get("url") or "").strip(),
                           "query": str(card.get("query") or card.get("term") or "").strip()})
         if len(specs) >= MAX_CARDS:
             break
     return specs
+
+
+def _term_window(row: dict, term: str, pad_before: float = 0.4, pad_after: float = 1.2) -> tuple[float, float]:
+    """Term bolne ka time dhundo; window = term.start-pad_before .. term.end+pad_after (scene bounded)."""
+    start, dur = float(row["start"]), float(row["duration"])
+    end = start + dur
+    voice_start = float(row.get("voice_start") or start)
+    needle = term.lower().split()[0].strip(".,:;!?")
+    words = row.get("words") or []
+    for w in words:
+        if needle and needle in str(w.get("word", "")).lower():
+            t0 = voice_start + float(w.get("start", 0)) - pad_before
+            t1 = voice_start + float(w.get("end", 0)) + pad_after
+            lo, hi = max(start + 0.2, t0), min(end - 0.3, t1)
+            if hi - lo >= 1.2:
+                return lo, hi
+            break
+    # fallback: scene ka middle-third
+    mid = start + dur * 0.3
+    return mid, min(end - 0.3, mid + 3.5)
+
+
+def _font(size: int):
+    from PIL import ImageFont
+    for name in ("arialbd.ttf", "DejaVuSans-Bold.ttf", "DejaVuSans-Bold",
+                 "Arial Bold", "LiberationSans-Bold.ttf"):
+        try:
+            return ImageFont.truetype(name, size)
+        except Exception:  # noqa: BLE001
+            continue
+    return ImageFont.load_default()
+
+
+def _label_png(term: str, dest: Path) -> bool:
+    """Card ke bottom me dark label bar with term — PIL se PNG."""
+    try:
+        from PIL import Image, ImageDraw
+    except Exception:  # noqa: BLE001
+        return False
+    im = Image.new("RGBA", (CARD_W, LABEL_H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, CARD_W, LABEL_H], fill=(13, 18, 38, 235))
+    d.rectangle([0, 0, 14, LABEL_H], fill=(255, 176, 32, 255))
+    f = _font(52)
+    tw = d.textlength(term, font=f)
+    d.text(((CARD_W - tw) / 2 + 7, (LABEL_H - 58) // 2), term, font=f, fill=(245, 245, 250, 255))
+    im.save(dest, "PNG")
+    return True
 
 
 def _screenshot(url: str, dest: Path) -> bool:
@@ -74,8 +126,20 @@ def _screenshot(url: str, dest: Path) -> bool:
     return False
 
 
+def _pick_video_file(files: list[dict]) -> str | None:
+    """Pexels video_files me se ~720p+ portrait/warning chhota wala."""
+    best = None
+    for f in files:
+        w, h = f.get("width", 0), f.get("height", 0)
+        if w and h and h > w and f.get("link"):
+            score = abs(w - 720)
+            if best is None or score < best[0]:
+                best = (score, f["link"])
+    return best[1] if best else None
+
+
 def _stock_clip(query: str, dest: Path) -> bool:
-    """Pexels/Pixabay se stock clip (free keys). Portrait crop ke liye best file."""
+    """Pexels/Pixabay se stock clip (free keys)."""
     q = urllib.parse.quote(query)
     sources = []
     if PEXELS_KEY:
@@ -92,7 +156,7 @@ def _stock_clip(query: str, dest: Path) -> bool:
         try:
             req = urllib.request.Request(url, headers=headers)
             payload = json.loads(urllib.request.urlopen(req, timeout=30).read())
-            hits = payload.get("videos", []) if PIXABAY_KEY and "pixabay" in url else payload.get("videos", [])
+            hits = payload.get("videos", [])
             for v in hits[:5]:
                 dl = pick(v)
                 if not dl:
@@ -107,46 +171,27 @@ def _stock_clip(query: str, dest: Path) -> bool:
     return False
 
 
-def _pick_video_file(files: list[dict]) -> str | None:
-    """Pexels video_files me se ~720p+ portrait/warning chhota wala."""
-    best = None
-    for f in files:
-        w, h = f.get("width", 0), f.get("height", 0)
-        if w and h and h > w and f.get("link"):
-            score = abs(w - 720)
-            if best is None or score < best[0]:
-                best = (score, f["link"])
-    return best[1] if best else None
-
-
 def _text_card(term: str, query: str, dest: Path) -> bool:
-    """Fallback: PIL se clean text card (dark bg + bada term)."""
+    """Fallback: PIL se clean text card (dark bg + bada term + label jaisa look)."""
     try:
-        from PIL import Image, ImageDraw, ImageFont
+        from PIL import Image, ImageDraw
     except Exception:  # noqa: BLE001
         return False
     im = Image.new("RGB", (CARD_W, CARD_H), (18, 24, 44))
     d = ImageDraw.Draw(im)
-    try:
-        f_big = ImageFont.truetype("arialbd.ttf", 110)
-        f_small = ImageFont.truetype("arial.ttf", 44)
-    except Exception:  # noqa: BLE001
-        f_big = f_small = ImageFont.load_default()
-    # accent bar + term
     d.rectangle([0, 0, 18, CARD_H], fill=(255, 176, 32))
+    f_big, f_small = _font(104), _font(42)
     tw = d.textlength(term, font=f_big)
-    d.text(((CARD_W - tw) / 2, 120), term, font=f_big, fill=(245, 245, 250))
-    label = f"{query}" if query and query != term else ""
-    if label:
-        lw = d.textlength(label, font=f_small)
-        d.text(((CARD_W - lw) / 2, 270), label, font=f_small, fill=(150, 165, 200))
-    d.rectangle([60, CARD_H - 90, CARD_W - 60, CARD_H - 60], outline=(255, 176, 32), width=3)
+    d.text(((CARD_W - tw) / 2, 110), term, font=f_big, fill=(245, 245, 250))
+    if query and query != term:
+        lw = d.textlength(query, font=f_small)
+        d.text(((CARD_W - lw) / 2, 255), query, font=f_small, fill=(150, 165, 200))
     im.save(dest, "JPEG", quality=92)
     return True
 
 
 def fetch_card_media(spec: dict, work: Path) -> tuple[Path | None, bool]:
-    """spec -> (media_path, is_video). media_path None = text card bana ke path milega."""
+    """spec -> (media_path, is_video)."""
     work.mkdir(parents=True, exist_ok=True)
     tag = spec["term"].lower().replace(" ", "_")[:24] or "card"
     if spec.get("url"):
@@ -162,60 +207,63 @@ def fetch_card_media(spec: dict, work: Path) -> tuple[Path | None, bool]:
     return None, False
 
 
-def _norm_still(img: Path, out: Path) -> None:
-    _ff(["-i", str(img), "-vf",
-         f"scale={CARD_W}:{CARD_H}:force_original_aspect_ratio=increase,crop={CARD_W}:{CARD_H},"
-         "format=yuv420p", "-frames:v", "1", str(out)])
-
-
-def _norm_clip(vid: Path, out: Path, dur: float) -> None:
-    _ff(["-stream_loop", "-1", "-i", str(vid), "-t", f"{dur:.2f}", "-vf",
-         f"scale={CARD_W}:{CARD_H}:force_original_aspect_ratio=increase,crop={CARD_W}:{CARD_H},"
-         "format=yuv420p", "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", str(out)])
+def _norm_card(media: Path, is_video: bool, label: Path, dur: float, out: Path) -> None:
+    """Card ko CARD_W x (CARD_H+LABEL_H) video banao: crop/scale + label strip.
+    Time-shift yahan NAHI — final overlay filter me hota hai (mp4 pts reset ho jata hai)."""
+    ins = (["-loop", "1", "-i", str(media)] if not is_video
+           else ["-stream_loop", "-1", "-i", str(media)])
+    ins += ["-i", str(label)]
+    vf = (
+        f"[0:v]scale={CARD_W}:{CARD_H + LABEL_H}:force_original_aspect_ratio=increase,"
+        f"crop={CARD_W}:{CARD_H + LABEL_H},fps=30,format=yuv420p,setsar=1[b];"
+        f"[1:v]format=rgb24[lab];"
+        f"[b][lab]overlay=0:{CARD_H}[v]"
+    )
+    _ff([*ins, "-filter_complex", vf, "-map", "[v]", "-t", f"{dur:.2f}",
+         "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+         "-pix_fmt", "yuv420p", "-r", "30", str(out)])
 
 
 def overlay_cards(video: Path, sb: dict, project: Path, out: Path) -> Path | None:
-    """Cards fetch + final mp4 pe overlay. Koi card nahi -> None (video waise hi use karo)."""
+    """Cards fetch + final mp4 pe word-timed overlay. Koi card nahi -> None."""
     specs = card_specs(sb)
     if not specs:
         return None
-    times = _scene_times(project)
+    rows = _scene_rows(project)
     work = project / "build" / "cards"
     items = []  # (norm_path, start, end)
     for spec in specs:
-        if spec["scene"] not in times:
+        row = rows.get(spec["scene"])
+        if not row:
             continue
-        start, end = times[spec["scene"]]
+        start, end = _term_window(row, spec["term"])
+        dur = end - start
         media, is_video = fetch_card_media(spec, work)
         if not media:
             continue
-        dur = max(1.5, end - start - 0.4)
+        label = work / f"{media.stem}_label.png"
+        if not _label_png(spec["term"], label):
+            continue
         norm = work / f"{media.stem}_norm.mp4"
         try:
-            if is_video:
-                _norm_clip(media, norm, dur)
-            else:
-                _norm_still(media, norm)
+            _norm_card(media, is_video, label, dur, norm)
         except Exception as exc:  # noqa: BLE001
             print(f"[cards] normalize failed for {spec['term']}: {exc}")
             continue
-        items.append((norm, is_video, start + 0.3, end - 0.3))
+        items.append((norm, start, end))
         print(f"[cards] {spec['term']}: {start:.1f}s-{end:.1f}s ({'clip' if is_video else 'still'})")
     if not items:
         return None
 
     args = ["ffmpeg", "-y", "-i", str(video)]
-    for norm, _, _, _ in items:
+    for norm, _, _ in items:
         args += ["-i", str(norm)]
     fc, cur = [], "[0:v]"
-    total_frames = None
-    for i, (_, is_video, start, end) in enumerate(items, 1):
-        if is_video:
-            pre = f"trim=duration={end - start:.2f},setpts=PTS-STARTPTS"
-        else:
-            pre = "trim=end_frame=1,setpts=PTS-STARTPTS"
-        fc.append(f"[{i}:v]{pre}[cn{i}]")
-        fc.append(f"{cur}[cn{i}]overlay=(W-w)/2:{int(1920 * 0.09)}:enable='between(t,{start:.2f},{end:.2f})'[v{i}]")
+    for i, (_, start, _) in enumerate(items, 1):
+        # card stream ko window ke start pe shift karo; eof_action=pass se
+        # window ke baad main video clean rehta hai
+        fc.append(f"[{i}:v]setpts=PTS-STARTPTS+{start:.3f}/TB[cn{i}]")
+        fc.append(f"{cur}[cn{i}]overlay=(W-w)/2:H*{CARD_Y}:eof_action=pass[v{i}]")
         cur = f"[v{i}]"
     args += ["-filter_complex", ";".join(fc), "-map", cur, "-map", "0:a?",
              "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
