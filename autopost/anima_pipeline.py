@@ -64,7 +64,8 @@ Output EXACTLY this JSON shape and nothing else:
         "actions": [{{"who": "bot", "do": "wave", "at": 0.5, "dur": 1.2}}],
         "speaker": "bot"
       }},
-      "pop": "optional big on-screen word"}}
+      "pop": "optional big on-screen word",
+      "card": {{"term": "ProductName", "url": "https://official.site", "query": "short stock search"}}}}
   ]
 }}
 
@@ -85,7 +86,12 @@ Rules:
 - One clear action per scene plus a gesture. speaker = the character who talks (drives lip-sync).
 - style must be one of: {styles}. tone: funny|curious|dramatic|wholesome|spooky|hype.
 - pop: at most 2 scenes, a 1-3 word punchy caption.
-- No emojis, no real people, no violence, no brand names."""
+- card: OPTIONAL per scene — only when the narration names a real product, app, tool,
+  website, company or place the viewer might look up. term = its name; url = official
+  site (https://...); query = 2-4 word stock-footage search. Max 4 cards per video,
+  prefer the most useful ones. No card for generic words.
+- No emojis, no real people, no violence. Real product/tool names are allowed
+  (they make good cards) but do not invent fake brand names."""
 
 
 def _slug(text: str) -> str:
@@ -165,6 +171,11 @@ def _storyboard(topic: str, notes: str) -> dict:
         }
         if sc.get("pop"):
             scene["pop"] = str(sc["pop"])[:40]
+        card = sc.get("card")
+        if isinstance(card, dict) and card.get("term"):
+            scene["card"] = {"term": str(card["term"])[:40],
+                             "url": str(card.get("url") or "")[:200],
+                             "query": str(card.get("query") or "")[:80]}
         scenes.append(scene)
     chars = []
     for c in (data.get("characters") or [])[:2]:
@@ -210,6 +221,13 @@ def build(topic: str | None = None) -> dict:
     if not outs:
         raise RuntimeError(f"anima output missing in {project / 'out'}")
     video = outs[0]
+
+    # entity cards — tool/site mention hote hi upar screenshot/clip card
+    from . import cards
+    carded = cards.overlay_cards(video, sb, project, project / "out" / "carded.mp4")
+    if carded:
+        video = carded
+        print("[anima] entity cards overlaid")
 
     READY.mkdir(parents=True, exist_ok=True)
     dest_dir = READY / slug
