@@ -65,6 +65,7 @@ Output EXACTLY this JSON shape and nothing else:
         "speaker": "bot"
       }},
       "pop": "optional big on-screen word",
+      "broll": "optional 2-4 word stock footage search",
       "card": {{"term": "ProductName", "url": "https://official.site", "query": "short stock search"}}}}
   ]
 }}
@@ -86,6 +87,10 @@ Rules:
 - One clear action per scene plus a gesture. speaker = the character who talks (drives lip-sync).
 - style must be one of: {styles}. tone: funny|curious|dramatic|wholesome|spooky|hype.
 - pop: at most 2 scenes, a 1-3 word punchy caption.
+- broll: OPTIONAL per scene — a 2-4 word search for real stock footage
+  (e.g. "person using laptop", "city night timelapse", "coffee shop").
+  Use it for establishing/object/place shots; keep character/emotion scenes animated.
+  Max 4 scenes with broll.
 - card: OPTIONAL per scene — only when the narration names a real product, app, tool,
   website, company or place the viewer might look up. term = its name; url = official
   site (https://...); query = 2-4 word stock-footage search. Max 4 cards per video,
@@ -176,6 +181,9 @@ def _storyboard(topic: str, notes: str) -> dict:
             scene["card"] = {"term": str(card["term"])[:40],
                              "url": str(card.get("url") or "")[:200],
                              "query": str(card.get("query") or "")[:80]}
+        broll = str(sc.get("broll") or "").strip()
+        if broll:
+            scene["broll"] = broll[:80]
         scenes.append(scene)
     chars = []
     for c in (data.get("characters") or [])[:2]:
@@ -209,6 +217,20 @@ def build(topic: str | None = None) -> dict:
     sb_path = project / "storyboard.yaml"
     sb_path.write_text(yaml.safe_dump(sb, sort_keys=False, allow_unicode=True), encoding="utf-8")
     print(f"[anima] storyboard -> {sb_path} ({len(sb['scenes'])} scenes)")
+
+    # b-roll: jinh scenes pe "broll" query hai, unke liye Pexels/Pixabay clip
+    # media/<sid>.mp4 me daalo — ANIMA media ko motion se prefer karta hai.
+    broll_scenes = [(s["id"], s["broll"]) for s in sb["scenes"] if s.get("broll")][:4]
+    if broll_scenes:
+        from . import cards
+        media_dir = project / "media"
+        media_dir.mkdir(exist_ok=True)
+        for sid, query in broll_scenes:
+            dest = media_dir / f"{sid}.mp4"
+            print(f"[anima] b-roll {sid}: {query}")
+            if not cards._stock_clip(query, dest):
+                dest.unlink(missing_ok=True)
+                print(f"[anima] b-roll {sid}: na mila — animation fallback")
 
     env = {**os.environ, "PYTHONUTF8": "1"}
     r = subprocess.run([sys.executable, str(ANIMA), "build", str(sb_path)],
