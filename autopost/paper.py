@@ -2,7 +2,7 @@
 
 The look comes from the four video skills the channel uses (Bang Motion,
 Vox Explainer, Huashu Art Motion, Claude Drawing): aged cream paper, torn
-paper cards, tape strips, halftone dots, ink-wash shapes, one crimson accent
+paper cards, tape strips, halftone dots, ink-wash shapes, one deep teal accent
 and big condensed type. Everything is drawn in code with Pillow, so no
 network, no paid key and no browser is needed.
 
@@ -39,7 +39,7 @@ SAFE_BOTTOM = H - 470   # captions live below this line
 PAPER = (243, 233, 210)
 CARD = (252, 247, 235)
 INK = (22, 35, 63)
-RED = (184, 50, 42)
+ACCENT = (16, 110, 122)
 GOLD = (201, 162, 39)
 GREY = (88, 100, 124)
 TAPE = (224, 208, 168)
@@ -257,14 +257,14 @@ def _alpha_scale(layer: Image.Image, t: float) -> None:
 
 
 # --------------------------------------------------------------------- shapes
-def pin(draw, cx, cy, s=1.0, color=RED) -> None:
+def pin(draw, cx, cy, s=1.0, color=ACCENT) -> None:
     r = int(30 * s)
     draw.ellipse([cx - r, cy - r * 2, cx + r, cy], fill=color)
     draw.polygon([(cx - r * 0.86, cy - r * 0.72), (cx + r * 0.86, cy - r * 0.72), (cx, cy + r * 0.42)], fill=color)
     draw.ellipse([cx - r * 0.36, cy - r * 1.36, cx + r * 0.36, cy - r * 0.64], fill=CARD)
 
 
-def dashed_curve(draw, pts, color=RED, width=9, dash=20, gap=14) -> None:
+def dashed_curve(draw, pts, color=ACCENT, width=9, dash=20, gap=14) -> None:
     curve = []
     for i in range(len(pts) - 1):
         p0 = pts[max(i - 1, 0)]
@@ -362,7 +362,7 @@ def _track_line(ld, curve, frac, track_color=(42, 54, 84, 255),
 
 def _header(d, kicker: str) -> None:
     caps(d, (86, 132), kicker.upper()[:38], 26, INK)
-    d.line([86, 182, 86 + 92, 182], fill=RED, width=6)
+    d.line([86, 182, 86 + 92, 182], fill=ACCENT, width=6)
 
 
 
@@ -410,7 +410,7 @@ def _title_journey_strip(img, d, sc, idx: int = 0, progress: float = 1.0):
         rot = tile.rotate(-math.degrees(ang), resample=Image.BICUBIC, expand=True)
         layer.alpha_composite(rot, (int(pos[0] - rot.width / 2), int(pos[1] - rot.height / 2)))
     if progress > 0.60:
-        pin(ld, p_start[0], p_start[1], 0.62, RED)
+        pin(ld, p_start[0], p_start[1], 0.62, ACCENT)
         pin(ld, p_end[0], p_end[1], 0.55, INK)
     for (x, y), nm in ((p_start, names[0]), (p_end, names[1])):
         if progress <= 0.74:
@@ -432,10 +432,10 @@ def scene_title(img, d, sc, idx, total, progress: float = 1.0):
     soft_blob(img, W * 0.82, 300, 230, 260, (176, 150, 108, 46), seed=idx)
     if not sc.get("places"):
         img.alpha_composite(halftone(560, INK, 18, 5.0), (0, H - 900))
-    _header(d, sc.get("kicker", "A STORY IN PAPER"))
+    _header(d, sc.get("kicker", "RECO.IA PICKS"))
     f, lines = fit(sc.get("title", "").upper(), "heavy", 128, W - 172, 3)
     y = block(d, (86, 300), lines, f, INK, 0.98)
-    d.line([86, y + 22, 86 + 150, y + 22], fill=RED, width=10)
+    d.line([86, y + 22, 86 + 150, y + 22], fill=ACCENT, width=10)
     if sc.get("sub"):
         fs, sub = fit(sc["sub"], "serif", 56, W - 200, 2)
         block(d, (86, y + 68), sub, fs, GREY, 1.14)
@@ -456,7 +456,7 @@ def scene_big(img, d, sc, idx, total, progress: float = 1.0):
     num_t = _fade01(progress, 0.08, 0.16)
     if num_t > 0:
         d.text((150, 400 + int((1 - num_t) * 24)), str(sc.get("n", idx + 1)).zfill(2),
-               font=font("heavy", 200), fill=(*RED, int(255 * num_t)))
+               font=font("heavy", 200), fill=(*ACCENT, int(255 * num_t)))
     f, lines = fit(sc.get("title", "").upper(), "heavy", 100, W - 320, 3)
     step = int(f.size * 0.98)
     for i, ln in enumerate(lines):
@@ -505,11 +505,11 @@ def scene_fact(img, d, sc, idx, total, progress: float = 1.0):
     x = (W - (wv + ws + (8 if suffix else 0))) / 2
     v_t = 1.0 if target is not None else _fade01(progress, 0.05, 0.2)
     if v_t > 0:
-        d.text((x, baseline), value, font=f, fill=(*RED, int(255 * v_t)), anchor="ls")
+        d.text((x, baseline), value, font=f, fill=(*ACCENT, int(255 * v_t)), anchor="ls")
     s_t = _fade01(progress, 0.52, 0.16)
     if suffix and s_t > 0:
         d.text((x + wv + 8, baseline - 14), suffix, font=fs,
-               fill=(*RED, int(255 * s_t)), anchor="ls")
+               fill=(*ACCENT, int(255 * s_t)), anchor="ls")
     f2, lines = fit(sc.get("label", ""), "heavy", 74, W - 240, 3)
     step2 = int(f2.size * 1.02)
     for i, ln in enumerate(lines):
@@ -555,7 +555,7 @@ def scene_timeline(img, d, sc, idx, total, progress: float = 1.0):
         cy = top + i * step
         hot = i == len(events) - 1
         r = 16 * (0.5 + 0.5 * ft)
-        base = RED if hot else INK
+        base = ACCENT if hot else INK
         d.ellipse([196 - r, cy + 12 - r, 196 + r, cy + 12 + r], fill=(*base, int(255 * ft)))
         _text_fade(d, (252, cy - 24 + int((1 - ft) * 18)), str(ev.get("when", "")),
                    font("heavy", 60), base, ft, rise=0)
@@ -591,7 +591,7 @@ def scene_points(img, d, sc, idx, total, progress: float = 1.0):
         _alpha_scale(layer, ft)
         img.alpha_composite(layer)
         _text_fade(d, (146, y0 + height / 2 - 46 + int((1 - ft) * 20)), str(i + 1),
-                   font("heavy", 78), RED, ft, rise=0)
+                   font("heavy", 78), ACCENT, ft, rise=0)
         f, lines = fit(str(item.get("text", "")), "body", 44, W - 390, 2)
         step_p = int(f.size * 1.14)
         base_y = y0 + height / 2 - (len(lines) * 54) / 2
@@ -611,7 +611,7 @@ def scene_quote(img, d, sc, idx, total, progress: float = 1.0):
     q_t = _fade01(progress, 0.08, 0.16)
     if q_t > 0:
         d.text((120, 470 + int((1 - q_t) * 20)), "\u201c", font=font("serif", 300),
-               fill=(*RED, int(255 * q_t)))
+               fill=(*ACCENT, int(255 * q_t)))
     f, lines = fit(sc.get("text", ""), "serif", 74, W - 320, 6)
     text_h = len(lines) * int(f.size * 1.16)
     top = 480 + (800 - text_h) / 2
@@ -729,7 +729,7 @@ def scene_map(img, d, sc, idx, total, progress: float = 1.0):
                 continue
             for ring in country["p"]:
                 poly = [project(x, y) for x, y in ring]
-                ld.polygon(poly, fill=(*RED, alpha))
+                ld.polygon(poly, fill=(*ACCENT, alpha))
                 if len(poly) > 1:
                     ld.line(poly, fill=(*INK, 60), width=1)
     # many countries at once means a border of that time, so the edge is inked
@@ -742,14 +742,14 @@ def scene_map(img, d, sc, idx, total, progress: float = 1.0):
                 line = [project(x, y) for x, y in ring]
                 cut = int(len(line) * edge)
                 if cut > 1:
-                    dashed_curve(ld, line[:cut] or line[:2], (*RED, 210), 6, 16, 10)
+                    dashed_curve(ld, line[:cut] or line[:2], (*ACCENT, 210), 6, 16, 10)
 
     if len(pts) >= 2 and progress > 0.72:
-        dashed_curve(ld, [project(x, y) for x, y in pts], RED, 8, 20, 13)
+        dashed_curve(ld, [project(x, y) for x, y in pts], ACCENT, 8, 20, 13)
     if progress > 0.84:
         for i, (lon, lat) in enumerate(pts):
             x, y = project(lon, lat)
-            pin(ld, x, y, 1.0 if i == 0 else 0.8, RED if i == 0 else INK)
+            pin(ld, x, y, 1.0 if i == 0 else 0.8, ACCENT if i == 0 else INK)
     if progress > 0.92:
         for i, (place, (lon, lat)) in enumerate(zip(places, pts)):
             x, y = project(lon, lat)
@@ -818,7 +818,7 @@ def scene_draw(img, d, sc, idx, total, progress: float = 1.0):
 
     if progress > 0.92:
         y = y1 - 96
-        d.line([x0 + 90, y, x0 + 90 + int((x1 - x0 - 180) * 0.34), y], fill=RED, width=9)
+        d.line([x0 + 90, y, x0 + 90 + int((x1 - x0 - 180) * 0.34), y], fill=ACCENT, width=9)
     if sc.get("caption"):
         caps(d, (x0 + 60, y1 - 66), sc["caption"].upper()[:40], 24, GREY)
 
@@ -980,7 +980,7 @@ def scene_journey(img, d, sc, idx, total, progress: float = 1.0):
         rot = tile.rotate(-math.degrees(ang), resample=Image.BICUBIC, expand=True)
         layer.alpha_composite(rot, (int(pos[0] - rot.width / 2), int(pos[1] - rot.height / 2)))
     if progress > 0.86:
-        pin(ld, p_start[0], p_start[1], 1.0, RED)
+        pin(ld, p_start[0], p_start[1], 1.0, ACCENT)
         pin(ld, p_end[0], p_end[1], 0.85, INK)
     if progress > 0.92:
         for i, (lon, lat) in enumerate(pts_lonlat[:2]):
@@ -1019,7 +1019,7 @@ def scene_year(img, d, sc, idx, total, progress: float = 1.0):
         show_at = i / max(len(year), 1) * 0.55
         fade = max(0.0, min(1.0, (progress - show_at) / 0.12))
         if fade > 0:
-            base = RED if i == len(year) - 1 else INK
+            base = ACCENT if i == len(year) - 1 else INK
             rise = int((1 - fade) * 26)
             d.text((x, baseline + rise), ch, font=f, fill=(*base, int(255 * fade)))
         x += cw
@@ -1027,8 +1027,8 @@ def scene_year(img, d, sc, idx, total, progress: float = 1.0):
     t2 = max(0.0, min(1.0, (progress - 0.40) / 0.35))
     L, R = W / 2 - 150, W / 2 + 150
     # baayein aur daaiyein hissa ek saath badhta hai
-    d.line([L, baseline + 380, L + 150 * t2, baseline + 380], fill=RED, width=9)
-    d.line([R - 150 * t2, baseline + 380, R, baseline + 380], fill=RED, width=9)
+    d.line([L, baseline + 380, L + 150 * t2, baseline + 380], fill=ACCENT, width=9)
+    d.line([R - 150 * t2, baseline + 380, R, baseline + 380], fill=ACCENT, width=9)
     # beech me khamosh train-icon jab line poori bane
     if t2 > 0.97:
         tile = Image.new("RGBA", (360, 240), (0, 0, 0, 0))
@@ -1069,7 +1069,7 @@ def scene_end(img, d, sc, idx, total, progress: float = 1.0):
     if line_t > 0:
         hw = int(120 * line_t)
         ly = 810 + len(lines) * 114 + 30
-        d.line([cx - hw, ly, cx + hw, ly], fill=RED, width=10)
+        d.line([cx - hw, ly, cx + hw, ly], fill=ACCENT, width=10)
     if sc.get("sub"):
         fs, sub = fit(sc["sub"], "body", 44, W - 260, 3)
         step_s = int(fs.size * 1.2)
@@ -1252,7 +1252,7 @@ def caption_png(text: str, out: Path) -> None:
     d = ImageDraw.Draw(img)
     d.rectangle([bx0 + 5, by0 + 8, bx0 + width + pad_x * 2 + 5, by0 + total_h + pad_y * 2 + 8], fill=(40, 28, 16, 60))
     d.rectangle([bx0, by0, bx0 + width + pad_x * 2, by0 + total_h + pad_y * 2], fill=(*INK, 236))
-    d.rectangle([bx0, by0, bx0 + width + pad_x * 2, by0 + 8], fill=(*RED, 255))
+    d.rectangle([bx0, by0, bx0 + width + pad_x * 2, by0 + 8], fill=(*ACCENT, 255))
     y = by0 + pad_y
     for line in lines:
         d.text(((W - f.getlength(line)) / 2, y), line, font=f, fill=CARD)

@@ -15,8 +15,8 @@ from pathlib import Path
 
 from . import config, dm_pipeline, hf_pipeline, learn, pipeline, research
 
-# Default video style: cartoon9x16 (reco.ia ka apna look; atlas9x16/paper9x16 backup hain).
-DEFAULT_STYLE = "cartoon9x16"
+# Default video style: paper9x16 (fastest — pure Pillow+ffmpeg, no browser, no Node).
+DEFAULT_STYLE = "paper9x16"
 
 
 def _cmd_auth(_args: argparse.Namespace) -> int:

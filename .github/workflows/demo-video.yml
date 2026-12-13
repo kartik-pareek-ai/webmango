@@ -2,6 +2,7 @@ name: Demo video (manual, no upload)
 
 # Manual demo: ek video banata hai aur artifact me deta hai. Upload kabhi nahi.
 # "Demo video do" bolne par yahi chalega — PC par kuch load karne ki zaroorat nahi.
+# reco.ia fast pipeline: paper9x16 + edge-tts — no Node, no Chromium, no Kokoro.
 
 on:
   workflow_dispatch:
@@ -21,7 +22,7 @@ concurrency:
 jobs:
   demo:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     env:
       PYTHONUTF8: "1"
       PYTHONPATH: ${{ github.workspace }}
@@ -38,35 +39,13 @@ jobs:
           cache: pip
           cache-dependency-path: cloud/requirements-cloud.txt
 
-      - name: Install Python deps
+      - name: Install Python deps (light)
         run: pip install -r cloud/requirements-cloud.txt
 
-      - name: Setup Node 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: npm
-          cache-dependency-path: docmachine/studio/package-lock.json
-
-      - name: Cache voice model + Chromium (~400 MB, download time bachega)
-        uses: actions/cache@v4
-        with:
-          path: |
-            docmachine/studio/models/kokoro-v1.0.onnx
-            docmachine/studio/models/voices-v1.0.bin
-            ~/.cache/ms-playwright
-          key: faceless-assets-v1
-
-      - name: Install ffmpeg + Chromium deps
+      - name: Install ffmpeg
         run: |
           sudo apt-get update -y
           sudo apt-get install -y ffmpeg
-          cd docmachine/studio && npm ci && ./node_modules/.bin/playwright-core install --with-deps chromium-headless-shell
-
-      - name: Voice model (Kokoro ~350 MB, free download)
-        run: |
-          cd docmachine/studio
-          if [ ! -f models/kokoro-v1.0.onnx ]; then node bin/check.mjs --fetch; fi
 
       - name: Write secrets (sirf runner par, repo me kabhi nahi)
         env:
@@ -81,9 +60,9 @@ jobs:
           TOPIC: ${{ github.event.inputs.topic }}
         run: |
           if [ -n "$TOPIC" ]; then
-            python -m autopost.main make-dm --topic "$TOPIC" --style cartoon9x16
+            python -m autopost.main make-dm --topic "$TOPIC" --style paper9x16
           else
-            python -m autopost.main make-dm --style cartoon9x16
+            python -m autopost.main make-dm --style paper9x16
           fi
 
       - name: Demo video artifact

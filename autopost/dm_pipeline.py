@@ -93,7 +93,7 @@ PAPER_PROMPT = """Topic: {topic}
 Research notes (trending headlines, may be empty): {notes}
 
 Write a 35-55 second vertical short (YouTube Shorts + Reels) in PAPER COLLAGE style:
-aged cream paper, torn paper cards, tape, halftone dots, ink wash, one crimson accent,
+aged cream paper, torn paper cards, tape, halftone dots, ink wash, one deep teal accent,
 big condensed type. The look is calm and premium, not loud.
 
 Narration language: English/Hinglish mix that sounds natural spoken aloud. Simple words.
@@ -110,7 +110,7 @@ Output EXACTLY this JSON shape:
 }}
 
 Scene templates (use only these):
-- title:    {{"t":"title","kicker":"A STORY IN PAPER","title":"BIG TITLE","sub":"one short line"}}
+- title:    {{"t":"title","kicker":"RECO.IA PICKS","title":"BIG TITLE","sub":"one short line"}}
 - draw:     {{"t":"draw","kicker":"THE PICTURE","title":"two to four words","icons":["ship","port"],"labels":["a port","cargo"],"caption":""}}
 - map:      {{"t":"map","kicker":"ON THE MAP","places":[{{"name":"Place"}},{{"name":"Place"}}],"highlight":["IND"],"caption":"Region"}}
 - journey:  {{"t":"journey","kicker":"THE JOURNEY","mode":"train","places":[{{"name":"Bombay"}},{{"name":"Thane"}}],"caption":"Bombay to Thane"}}
@@ -736,7 +736,7 @@ You answer with ONE JSON object and nothing else.
 
 Topic: {topic}
 Style: paper9x16 - aged cream paper, torn cards, pencil drawings that draw themselves live,
-real maps drawn on paper, big numbers, one crimson accent. Calm and premium, not loud.
+real maps drawn on paper, big numbers, one deep teal accent. Calm and premium, not loud.
 
 Scenes (in order):
 {scenes_list}
@@ -744,7 +744,7 @@ Scenes (in order):
 For every scene choose exactly one "t" from:
 title, draw, map, journey, year, fact, quote, timeline, points, big, end
 and the fields that template needs:
-- title:    {{"t":"title","kicker":"A STORY IN PAPER","title":"3-5 WORDS","sub":"short line","places":[{{"name":"Bombay"}},{{"name":"Thane"}}]}}
+- title:    {{"t":"title","kicker":"RECO.IA PICKS","title":"3-5 WORDS","sub":"short line","places":[{{"name":"Bombay"}},{{"name":"Thane"}}]}}
   (front page par hamesha NAMED map strip lagao: "places" me wo 2 jagah jinse baat shuru hoti hai)
 - draw:     {{"t":"draw","kicker":"THE PICTURE","title":"2-4 words","icons":["train"],"labels":["steam engine"]}}
 - map:      {{"t":"map","kicker":"ON THE MAP","places":[{{"name":"Place"}}],"highlight":["IND"],"caption":"Region"}}
@@ -1141,7 +1141,15 @@ def _estimate_words(text: str, duration: float) -> list[dict]:
 
 
 def voice_scenes(vdir: Path) -> None:
-    """ElevenLabs first per scene (when configured), else Kokoro via studio voice.py."""
+    """Edge-TTS fast voice by default (VOICE_ENGINE=kokoro for the local model)."""
+    engine = config.get("VOICE_ENGINE", "edge").lower()
+    if engine == "edge":
+        from . import edge_voice
+        made = edge_voice.build(vdir)
+        script = json.loads((vdir / "script.json").read_text(encoding="utf-8"))
+        total = len(_all_scenes(script))
+        print(f"[voice] scenes ready: {total} ({made} voiced this run)")
+        return
     script = json.loads((vdir / "script.json").read_text(encoding="utf-8"))
     scenes = _all_scenes(script)
     vout = vdir / "voice"
@@ -1271,7 +1279,7 @@ def _ensure_draw_scenes(script: dict, topic: str) -> dict:
         print(f"[dm] auto-draw extra scene joda icons={icons[:2]}")
     return script
 def build(topic: str | None = None, style: str = "") -> dict:
-    style = style or config.get("VIDEO_STYLE", "cartoon9x16")
+    style = style or config.get("VIDEO_STYLE", "paper9x16")
     if not topic:
         topic = research.pick_topic()
     print(f"[dm] topic: {topic}")

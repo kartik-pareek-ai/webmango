@@ -1,13 +1,12 @@
 name: Daily video
 
 # FREE GitHub Actions plan: private repo = $12/month included = ~2,000 Linux minutes per ACCOUNT (per repo nahi, sab repos share karte hain).
-# Is workflow ka ~8 min/day hisaab hai (1 upload + 1 buffer video). Bot workflow alag se ~2-3 min/run leta hai.
+# reco.ia fast pipeline: paper9x16 (Pillow+ffmpeg) + edge-tts voice — NO Node,
+# NO Chromium, NO Kokoro model. Ek run ~3-4 min, isliye din ka total ~8 min.
 # Schedule runs in UTC. 01:23 UTC = 06:53 IST. Buffer is top
 # up so a late/dropped run never means a missed upload day. Runs only from the default branch.
 # GitHub fires schedules in waves and can run them hours late or drop them, so there
-# are 2 slots a day: subah (06:53 IST) aur shaam ko fallback. Minutes bachane ke liye
-# 4 slots hata kar 2 kar diye hain (owner ki maang). Agar subah wala run drop/late ho
-# bhi gaya to shaam wala catchup upload kar dega. Ek din me ek hi upload hota hai
+# are 2 slots a day: subah (06:53 IST) aur shaam ko fallback. Din me upload phir bhi ek hi
 # kyunki catchup sirf tabhi upload karta hai jab today owed ho (state last_upload_day).
 
 on:
@@ -36,11 +35,10 @@ concurrency:
 jobs:
   video:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     env:
       PYTHONUTF8: "1"
       BUFFER_TARGET: "3"
-      RENDER_WORKERS: "2"
       PYTHONPATH: ${{ github.workspace }}
     steps:
       - name: Checkout
@@ -55,9 +53,9 @@ jobs:
             ready
             .buffer_state.cache.json
             topics_used.txt
-          key: faceless-buffer-${{ github.run_id }}
+          key: reco-buffer-${{ github.run_id }}
           restore-keys: |
-            faceless-buffer-
+            reco-buffer-
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -66,35 +64,13 @@ jobs:
           cache: pip
           cache-dependency-path: cloud/requirements-cloud.txt
 
-      - name: Install Python deps
+      - name: Install Python deps (light — no kokoro/whisper/chromium)
         run: pip install -r cloud/requirements-cloud.txt
 
-      - name: Setup Node 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: npm
-          cache-dependency-path: docmachine/studio/package-lock.json
-
-      - name: Cache voice model + Chromium (~400 MB, download time bachega)
-        uses: actions/cache@v4
-        with:
-          path: |
-            docmachine/studio/models/kokoro-v1.0.onnx
-            docmachine/studio/models/voices-v1.0.bin
-            ~/.cache/ms-playwright
-          key: faceless-assets-v1
-
-      - name: Install ffmpeg + Chromium deps
+      - name: Install ffmpeg
         run: |
           sudo apt-get update -y
           sudo apt-get install -y ffmpeg
-          cd docmachine/studio && npm ci && ./node_modules/.bin/playwright-core install --with-deps chromium-headless-shell
-
-      - name: Voice model (Kokoro ~350 MB, free download)
-        run: |
-          cd docmachine/studio
-          if [ ! -f models/kokoro-v1.0.onnx ]; then node bin/check.mjs --fetch; fi
 
       - name: Write secrets (sirf runner par, repo me kabhi nahi)
         env:
@@ -126,14 +102,14 @@ jobs:
             ready
             .buffer_state.cache.json
             topics_used.txt
-          key: faceless-buffer-${{ github.run_id }}
+          key: reco-buffer-${{ github.run_id }}
 
       - name: Keep schedule alive (60-day rule — har run ek chhota commit karta hai)
         if: always()
         run: |
           date -u +"%Y-%m-%d %H:%M UTC" > .last-run.txt
-          git config user.name "faceless-bot"
-          git config user.email "faceless-bot@users.noreply.github.com"
+          git config user.name "reco-bot"
+          git config user.email "reco-bot@users.noreply.github.com"
           for f in .last-run.txt buffer_state.json posted_log.json topics_used.txt learnings.json style_trials.json channel_lessons.json long_state.json; do
             [ -f "$f" ] && git add "$f"
           done
