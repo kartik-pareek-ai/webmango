@@ -1,0 +1,54 @@
+# ANIMA storyboard — the single source of truth for one video.
+# Build:  python <skill>/scripts/anima.py build storyboard.yaml
+title: My Animated Short
+format: reel-9x16              # presets/formats.yaml
+style: 3d-stylized-explainer   # presets/styles/*.yaml
+target_seconds: 45
+tone: curious                  # presets/audio.yaml -> tones
+language: en
+
+voice:
+  engine: edge-tts             # edge-tts | none (bring your own audio per scene)
+  voice: en-US-AndrewMultilingualNeural   # default narrator
+  rate: "+6%"
+  pitch: "+0Hz"
+
+music:
+  file: ""                     # e.g. assets/music.mp3 (royalty-free)
+  volume: 0.18
+
+captions: word-pop             # presets/captions.yaml (word-pop | karaoke | subtitle | none)
+
+characters:
+  - id: hero
+    name: Hero
+    descriptor: >-
+      a small stick-figure man with a large round white head, black dot eyes, thick dark eyebrows,
+      a bushy brown mustache, wearing a tan cowboy hat with gold aviator sunglasses on the brim,
+      a khaki sheriff shirt with a gold star badge, thin black stick arms and legs
+    reference: ""              # path to a reference image (optional, strongly recommended)
+    voice: en-US-ChristopherNeural
+
+scenes:
+  - id: s01
+    narration: "This tree has caused more crashes than any road in the state."
+    shot: wide
+    camera: push-in
+    setting: a lone big oak tree beside a straight two-lane country road through golden farm fields, blue sky
+    characters: []
+    action: a car drives past the tree, leaves rustle in the wind
+    mood: sunny, ominous undertone
+    transition: cut
+    media: ""                  # auto: media/s01.(mp4|mov|webm|png|jpg)
+    # duration: 3.5            # optional; default = voice length + pad
+    # speaker: hero            # optional; use this character's voice
+    # audio: media/voice/s01.mp3   # optional; your own voice file
+    # sfx: [{file: sfx/whoosh.mp3, at: 0.0, volume: 0.8}]
+  - id: s02
+    narration: "And the man paid to stop them is the reason they happen."
+    shot: medium
+    camera: low-angle
+    setting: inside a green and white sheriff patrol SUV parked by the road
+    characters: [hero]
+    action: the sheriff lowers his sunglasses and stares suspiciously at the camera
+    mood: comedic tension

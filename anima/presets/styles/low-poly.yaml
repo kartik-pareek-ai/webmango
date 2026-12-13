@@ -1,0 +1,18 @@
+id: low-poly
+label: Low-Poly 3D
+kind: 3d
+best_for: gaming topics, travel, nature facts, chill content
+description: Faceted low-polygon 3D worlds with flat-shaded triangles and pastel lighting.
+look: >-
+  low poly 3D render, flat shaded faceted geometry, minimal stylized world, soft pastel lighting,
+  ambient occlusion, clean composition, isometric diorama feel
+lighting: soft sun, pastel sky gradient, gentle fog
+palette: [mint, peach, lavender, sky blue, sand]
+character_design: blocky faceted characters, simple faces, chunky proportions
+motion: >-
+  smooth simple animation, rigid faceted objects, gentle camera drift, no morphing
+negative: realistic textures, photorealistic, noisy, text, watermark
+default_cameras: [orbit-left, crane-up, top-down]
+caption_preset: word-pop
+voice: en-US-GuyNeural
+music_mood: chill-lofi

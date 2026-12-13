@@ -1,14 +1,17 @@
 """Full-auto cartoon film pipeline (cartoon-film engine + free images).
 
-Flow (Google) ki jagah Pollinations free image API se pictures banti hain —
-no key, no account. Clips skip hain (free video gen API nahi hai), isliye
-film stills + engine ke apne zoom/pan moves par chalti hai.
+Flow (Google) ki jagah AI Horde (stablehorde.net, free anonymous tier) se
+pictures banti hain — no key, no account. Clips skip hain (free video gen
+API nahi hai), isliye film stills + engine ke apne zoom/pan moves par chalti hai.
+Anonymous tier max 576x576 deta hai, isliye images square banti hain aur
+engine unhe 9:16 frame me center-crop karta hai.
 
-  topic -> LLM script (lines + image prompts) -> Pollinations pictures
+  topic -> LLM script (lines + image prompts) -> Horde pictures (parallel queue)
   -> script.txt + film.json -> cartoon/scripts/make.py render
   -> export/<slug>.mp4 -> ready/<slug>/ + meta.json (scheduler upload karta hai)
 
 Chalu karne ke liye .env me:  PIPELINE=film
+Optional: HORDE_API_KEY (registered key = priority queue + bade sizes allowed).
 """
 from __future__ import annotations
 
@@ -19,7 +22,6 @@ import shutil
 import subprocess
 import sys
 import time
-import urllib.parse
 from pathlib import Path
 
 import requests
@@ -32,13 +34,16 @@ READY = ROOT / "ready"
 ENGINE = ROOT / "cartoon" / "scripts" / "make.py"
 
 MAX_IMAGES = 18
-IMG_W, IMG_H = 1080, 1920
+# AI Horde anonymous tier: 576x576 se bade size pe kudos chahiye.
+IMG_W = IMG_H = 576
+HORDE_API = "https://stablehorde.net/api/v2"
+HORDE_KEY = os.environ.get("HORDE_API_KEY", "0000000000")
 
 # Hand-inked storybook look — har image prompt ke end me yahi style suffix jata hai,
 # taaki saari pictures ek hi cartoon world me lagein.
 STYLE_SUFFIX = (
     ", hand-inked cartoon illustration, bold black ink outlines, flat colors, "
-    "storybook style, textured paper, dramatic cinematic lighting, vertical 9:16"
+    "storybook style, textured paper, dramatic cinematic lighting"
 )
 
 FILM_PROMPT = """Topic: {topic}
@@ -122,23 +127,59 @@ def _script(topic: str, notes: str) -> dict:
     }
 
 
-def _image(prompt: str, dest: Path, seed: int) -> bool:
-    """Pollinations free image (no key). True on success."""
-    url = (
-        "https://image.pollinations.ai/prompt/"
-        + urllib.parse.quote(prompt + STYLE_SUFFIX)
-        + f"?width={IMG_W}&height={IMG_H}&seed={seed}&nologo=true&model=flux"
-    )
-    for attempt in range(2):
+def _horde_headers() -> dict:
+    return {"apikey": HORDE_KEY, "Client-Agent": "recoia-film:1.0"}
+
+
+def _image_submit(prompt: str) -> str | None:
+    """AI Horde pe image job queue karo, job id wapas. Free anonymous tier."""
+    payload = {
+        "prompt": prompt + STYLE_SUFFIX,
+        "params": {"width": IMG_W, "height": IMG_H, "steps": 25, "n": 1},
+        "nsfw": False,
+        "censor_nsfw": True,
+        "models": ["stable_diffusion"],
+    }
+    try:
+        r = requests.post(f"{HORDE_API}/generate/async", json=payload,
+                          headers={**_horde_headers(), "Content-Type": "application/json"},
+                          timeout=60)
+        if r.status_code in (200, 202):
+            return r.json().get("id")
+        print(f"[film] horde submit http {r.status_code}: {r.text[:160]}")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[film] horde submit failed: {exc}")
+    return None
+
+
+def _image_fetch(job_id: str, dest: Path, timeout: int = 900) -> bool:
+    """Queued Horde job ka result download karke dest pe save. True on success."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
         try:
-            r = requests.get(url, timeout=180)
-            if r.status_code == 200 and len(r.content) > 20000:
-                dest.write_bytes(r.content)
+            st = requests.get(f"{HORDE_API}/generate/status/{job_id}",
+                              headers=_horde_headers(), timeout=60).json()
+            gens = st.get("generations") or []
+            if st.get("done") or gens:
+                if not gens:
+                    return False
+                img = gens[0].get("img", "")
+                if img.startswith("data:"):
+                    import base64
+                    raw = base64.b64decode(img.split(",", 1)[1])
+                else:
+                    raw = requests.get(img, timeout=120).content
+                if len(raw) < 5000:
+                    return False
+                # Horde webp/png deta hai — engine jpg chahta hai
+                from PIL import Image
+                import io
+                im = Image.open(io.BytesIO(raw)).convert("RGB")
+                im.save(dest, "JPEG", quality=92)
                 return True
-            print(f"[film] image http {r.status_code} ({len(r.content)} bytes)")
         except Exception as exc:  # noqa: BLE001
-            print(f"[film] image try {attempt + 1} failed: {exc}")
-        time.sleep(3 * (attempt + 1))
+            print(f"[film] horde poll {job_id[:8]} failed: {exc}")
+        time.sleep(15)
     return False
 
 
@@ -159,26 +200,39 @@ def build(topic: str | None = None) -> dict:
     lines = [sc["say"] for sc in script["scenes"]]
     (project / "script.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    # 2) pictures — Pollinations se, S01.. order me
+    # 2) pictures — sab jobs pehle queue karo (Horde parallel chalta hai), phir collect
     shots = []
-    made = 0
+    pending: list[tuple[str, str, Path]] = []
     for i, sc in enumerate(script["scenes"], 1):
         name = f"S{i:02d}.jpg"
         dest = pics / name
-        if not dest.exists():
-            print(f"[film] image {i}/{len(lines)}: {sc['img'][:60]}...")
-            if not _image(sc["img"], dest, seed=abs(hash(slug + name)) % 99999):
-                # image fail -> pichhli successful image reuse (video kabhi nahi rukti)
-                if made:
-                    prev = sorted(pics.glob("*.jpg"))[-1]
-                    shutil.copyfile(prev, dest)
-                else:
-                    raise RuntimeError("pehli image hi nahi bani — Pollinations check karo")
-            else:
-                made += 1
-            time.sleep(1.2)
         shots.append({"line": i, "file": f"S{i:02d}"})
-    print(f"[film] {made} images ready")
+        if dest.exists():
+            continue
+        print(f"[film] image {i}/{len(lines)} queued: {sc['img'][:60]}...")
+        job = _image_submit(sc["img"])
+        if job:
+            pending.append((job, name, dest))
+        else:
+            pending.append(("", name, dest))  # submit fail -> niche handle
+
+    made = 0
+    last_ok: Path | None = None
+    for job, name, dest in pending:
+        ok = bool(job) and _image_fetch(job, dest)
+        if not ok and dest.exists() is False and last_ok:
+            shutil.copyfile(last_ok, dest)  # fail -> pichhli image reuse, video nahi rukti
+            ok = True
+        if ok:
+            made += 1
+            last_ok = dest
+        else:
+            print(f"[film] image {name} missing — us shot me pichhli image rahegi")
+    # koi bhi missing rahe to us line ko pichhli image se map karo
+    for i, sc in enumerate(script["scenes"], 1):
+        if not (pics / f"S{i:02d}.jpg").exists() and last_ok:
+            shutil.copyfile(last_ok, pics / f"S{i:02d}.jpg")
+    print(f"[film] {made} new images ready")
 
     # 3) film.json — engine seedha render kare, koi human review nahi
     film = {"mood": script["mood"] if script["mood"] in ("tension", "calm", "uplifting", "none") else "tension",

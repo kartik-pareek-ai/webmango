@@ -1,0 +1,42 @@
+# Burned-in caption styles (rendered with libass).
+#  words      -> words shown at once (1 = single-word pop like viral reels)
+#  position   -> fraction of video height from the TOP where the caption baseline sits
+#  size       -> font size as a fraction of video width
+#  highlight  -> color of the active word (karaoke), ASS-free hex RRGGBB
+word-pop:
+  words: 1
+  font: Arial Black
+  size: 0.085
+  color: "FFFFFF"
+  outline_color: "000000"
+  outline: 0.09      # fraction of font size
+  shadow: 0.04
+  position: 0.66
+  pop: true
+  uppercase: false
+karaoke:
+  words: 3
+  font: Arial Black
+  size: 0.068
+  color: "FFFFFF"
+  highlight: "FFD400"
+  outline_color: "000000"
+  outline: 0.09
+  shadow: 0.04
+  position: 0.80
+  pop: true
+  uppercase: true
+subtitle:
+  words: 7
+  font: Arial
+  size: 0.045
+  color: "FFFFFF"
+  outline_color: "000000"
+  outline: 0.08
+  shadow: 0.0
+  box: true
+  position: 0.86
+  pop: false
+  uppercase: false
+none:
+  words: 0

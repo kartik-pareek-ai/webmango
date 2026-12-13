@@ -1,0 +1,103 @@
+# Voices are Microsoft Edge neural voices (free via `edge-tts`). List all: `edge-tts --list-voices`
+voices:
+  narrator-male-warm: en-US-AndrewMultilingualNeural
+  narrator-male-deep: en-US-ChristopherNeural
+  narrator-male-energetic: en-US-BrianMultilingualNeural
+  narrator-female-warm: en-US-EmmaMultilingualNeural
+  narrator-female-bright: en-US-AvaMultilingualNeural
+  narrator-british-male: en-GB-RyanNeural
+  narrator-british-female: en-GB-SoniaNeural
+  kid-girl: en-US-AnaNeural
+  storyteller-soft: en-US-JennyNeural
+  hindi-male: hi-IN-MadhurNeural
+  hindi-female: hi-IN-SwaraNeural
+  spanish-male: es-MX-JorgeNeural
+  spanish-female: es-ES-ElviraNeural
+  portuguese-female: pt-BR-FranciscaNeural
+  french-male: fr-FR-HenriNeural
+  german-female: de-DE-TanjaNeural
+  arabic-male: ar-SA-HamedNeural
+  japanese-female: ja-JP-NanamiNeural
+  indonesian-female: id-ID-GadisNeural
+  tamil-female: ta-IN-PallaviNeural
+  telugu-male: te-IN-MohanNeural
+  bengali-female: bn-IN-TanishaaNeural
+  urdu-male: ur-PK-AsadNeural
+
+# Tone -> TTS rate/pitch tweaks
+tones:
+  curious:   {rate: "+6%",  pitch: "+0Hz"}
+  funny:     {rate: "+10%", pitch: "+4Hz"}
+  dramatic:  {rate: "-4%",  pitch: "-4Hz"}
+  wholesome: {rate: "+0%",  pitch: "+2Hz"}
+  spooky:    {rate: "-10%", pitch: "-8Hz"}
+  hype:      {rate: "+14%", pitch: "+2Hz"}
+  bedtime:   {rate: "-12%", pitch: "-2Hz"}
+
+# Music moods -> what to search for in a royalty-free library
+music_moods:
+  curious-documentary: "light plucky curious documentary, pizzicato + soft synth, 100-110 bpm"
+  playful-bouncy: "cheerful ukulele / marimba kids, 115-125 bpm"
+  heartfelt-orchestral: "warm piano and strings, emotional build, 70-85 bpm"
+  epic-cinematic: "epic hybrid orchestral, drums, rising, 90-120 bpm"
+  upbeat-corporate: "clean upbeat electronic pop, 110-120 bpm"
+  quirky-pizzicato: "quirky comedic pizzicato and bassoon, 100 bpm"
+  folk-storytelling: "acoustic guitar, flute, folk tale, 80-95 bpm"
+  chill-lofi: "lofi hip hop, mellow keys, 75-90 bpm"
+  chiptune: "8-bit chiptune adventure, 130 bpm"
+  lullaby: "soft music box and celesta lullaby, 60-70 bpm"
+  suspense: "low drones, ticking, pulsing synth, 90 bpm"
+
+music_sources:
+  - YouTube Audio Library (free, check attribution column)
+  - Pixabay Music (free license)
+  - Free Music Archive (check each track's CC license)
+  - Incompetech (CC-BY, credit Kevin MacLeod)
+  - AI music you own the rights to (Suno/Udio paid plans, Stable Audio)
+
+sfx_sources:
+  - Pixabay Sound Effects
+  - freesound.org (check CC license per sound)
+  - Sonniss GDC bundles (royalty-free)
+
+# Mix defaults used by the builder
+mix:
+  music_volume: 0.18   # before ducking
+  duck: true           # sidechain-compress music under the voice
+  loudness_lufs: -14   # social media standard
+  fade_out: 1.5
+
+# Automatic voice casting per language (used when a character or the narrator has no `voice:`).
+# Kids get a higher pitch, elders a lower and slower voice; same-gender characters are varied by pitch.
+cast:
+  en: {female: en-US-AvaMultilingualNeural, male: en-US-AndrewMultilingualNeural, child: en-US-AnaNeural}
+  hi: {female: hi-IN-SwaraNeural, male: hi-IN-MadhurNeural}
+  bn: {female: bn-IN-TanishaaNeural, male: bn-IN-BashkarNeural}
+  ta: {female: ta-IN-PallaviNeural, male: ta-IN-ValluvarNeural}
+  te: {female: te-IN-ShrutiNeural, male: te-IN-MohanNeural}
+  mr: {female: mr-IN-AarohiNeural, male: mr-IN-ManoharNeural}
+  gu: {female: gu-IN-DhwaniNeural, male: gu-IN-NiranjanNeural}
+  kn: {female: kn-IN-SapnaNeural, male: kn-IN-GaganNeural}
+  ml: {female: ml-IN-SobhanaNeural, male: ml-IN-MidhunNeural}
+  en-in: {female: en-IN-NeerjaExpressiveNeural, male: en-IN-PrabhatNeural}
+  ur: {female: ur-PK-UzmaNeural, male: ur-PK-AsadNeural}
+  es: {female: es-MX-DaliaNeural, male: es-MX-JorgeNeural}
+  pt: {female: pt-BR-FranciscaNeural, male: pt-BR-AntonioNeural}
+  fr: {female: fr-FR-DeniseNeural, male: fr-FR-HenriNeural}
+  de: {female: de-DE-TanjaNeural, male: de-DE-ChristophNeural}
+  it: {female: it-IT-ElsaNeural, male: it-IT-DiegoNeural}
+  ru: {female: ru-RU-SvetlanaNeural, male: ru-RU-DmitryNeural}
+  tr: {female: tr-TR-EmelNeural, male: tr-TR-AhmetNeural}
+  ar: {female: ar-SA-ZariyahNeural, male: ar-SA-HamedNeural}
+  id: {female: id-ID-GadisNeural, male: id-ID-ArdiNeural}
+  ja: {female: ja-JP-NanamiNeural, male: ja-JP-KeitaNeural}
+  ko: {female: ko-KR-SunHiNeural, male: ko-KR-InJoonNeural}
+  zh: {female: zh-CN-XiaoxiaoNeural, male: zh-CN-YunxiNeural}
+  vi: {female: vi-VN-HoaiMyNeural, male: vi-VN-NamMinhNeural}
+  th: {female: th-TH-PremwadeeNeural, male: th-TH-NiwatNeural}
+  fil: {female: fil-PH-BlessicaNeural, male: fil-PH-AngeloNeural}
+  sw: {female: sw-KE-ZuriNeural, male: sw-KE-RafikiNeural}
+cast_age:
+  child: {pitch: 18, rate: 6}
+  elder: {pitch: -14, rate: -10}
+  adult: {pitch: 0, rate: 0}

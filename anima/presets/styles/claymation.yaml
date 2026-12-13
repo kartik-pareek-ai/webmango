@@ -1,0 +1,20 @@
+id: claymation
+label: Claymation / Stop-Motion
+kind: 3d
+best_for: comedy skits, quirky stories, cozy content, food, ads
+description: Handmade plasticine characters and miniature sets with stop-motion charm.
+look: >-
+  claymation stop-motion still, handmade plasticine characters with visible fingerprints,
+  miniature handcrafted set, felt and cardboard props, tilt-shift macro photography, soft studio lights,
+  warm cozy colors
+lighting: soft key light, warm practicals, miniature-scale shadows
+palette: [terracotta, mustard, sage, cream, sky blue]
+character_design: lumpy rounded clay forms, button eyes, wide mouths, chunky hands
+motion: >-
+  stop-motion animation at 12 fps feel, slight frame jitter, handmade imperfect motion,
+  consistent clay character, no morphing into other shapes
+negative: smooth CGI, photorealistic, glossy plastic, text, watermark
+default_cameras: [static, push-in, top-down]
+caption_preset: word-pop
+voice: en-GB-RyanNeural
+music_mood: quirky-pizzicato

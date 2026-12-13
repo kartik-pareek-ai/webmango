@@ -1,0 +1,58 @@
+# Camera vocabulary.
+#  prompt  -> phrase added to the VIDEO prompt for generative models
+#  still   -> how the builder animates a still image (Tier B): zoom from->to, pan x/y from->to
+#             (pan values are -1..1 of the available travel; 0 = centered), shake = px amplitude
+push-in:
+  prompt: slow cinematic dolly push-in toward the subject
+  still: {zoom: [1.0, 1.18]}
+pull-out:
+  prompt: slow dolly pull-out revealing the wider scene
+  still: {zoom: [1.2, 1.0]}
+crash-zoom:
+  prompt: fast punchy crash zoom into the subject
+  still: {zoom: [1.0, 1.45], ease: in}
+pan-left:
+  prompt: smooth horizontal camera pan to the left
+  still: {zoom: [1.2, 1.2], x: [0.8, -0.8]}
+pan-right:
+  prompt: smooth horizontal camera pan to the right
+  still: {zoom: [1.2, 1.2], x: [-0.8, 0.8]}
+tilt-up:
+  prompt: camera tilts up from the ground to reveal the subject
+  still: {zoom: [1.2, 1.2], y: [0.8, -0.8]}
+tilt-down:
+  prompt: camera tilts down onto the subject
+  still: {zoom: [1.2, 1.2], y: [-0.8, 0.8]}
+crane-up:
+  prompt: camera cranes up and back into a high establishing view
+  still: {zoom: [1.15, 1.0], y: [0.6, -0.3]}
+orbit-left:
+  prompt: camera slowly orbits around the subject to the left, parallax in background
+  still: {zoom: [1.12, 1.16], x: [0.6, -0.6]}
+orbit-right:
+  prompt: camera slowly orbits around the subject to the right, parallax in background
+  still: {zoom: [1.12, 1.16], x: [-0.6, 0.6]}
+tracking:
+  prompt: tracking shot following the subject as it moves, camera matches speed
+  still: {zoom: [1.15, 1.15], x: [-0.5, 0.5]}
+pov:
+  prompt: first-person point-of-view shot, slight natural head motion
+  still: {zoom: [1.05, 1.15], shake: 3}
+handheld:
+  prompt: handheld documentary camera with subtle natural shake
+  still: {zoom: [1.1, 1.14], shake: 4}
+shake:
+  prompt: violent camera shake on impact
+  still: {zoom: [1.15, 1.2], shake: 14}
+whip-pan:
+  prompt: fast whip pan with motion blur into the scene
+  still: {zoom: [1.25, 1.1], x: [-1, 0], ease: out}
+static:
+  prompt: locked-off static camera, subject animates within frame
+  still: {zoom: [1.02, 1.06]}
+top-down:
+  prompt: overhead top-down camera slowly rotating
+  still: {zoom: [1.1, 1.2]}
+low-angle:
+  prompt: heroic low-angle shot looking up at the subject, slow push
+  still: {zoom: [1.05, 1.15], y: [0.4, 0.1]}

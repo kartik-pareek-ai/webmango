@@ -1,0 +1,20 @@
+id: 3d-feature-film
+label: 3D Feature-Film Family
+kind: 3d
+best_for: heartfelt stories, family content, emotional shorts, fairy tales
+description: Soft, warm, big-screen animated feature look with expressive characters.
+look: >-
+  high-end 3D animated feature film still, appealing stylized characters with large expressive eyes,
+  soft subsurface skin, detailed fabric and hair, warm cinematic lighting, rich color script,
+  shallow depth of field, cozy detailed environment, family animation style
+lighting: warm practical lights, soft bounce, magic-hour exteriors, gentle volumetric haze
+palette: [warm amber, teal shadow, soft pink, cream]
+character_design: rounded appealing shapes, expressive brows, slightly oversized heads and hands, distinct silhouettes
+motion: >-
+  expressive character acting, clear emotions, smooth arcs, anticipation and follow-through,
+  gentle cinematic camera, no morphing, consistent face
+negative: photorealistic, uncanny, creepy, deformed face, extra fingers, flicker, text, watermark
+default_cameras: [push-in, over-shoulder, close-up, crane-up]
+caption_preset: karaoke
+voice: en-US-EmmaMultilingualNeural
+music_mood: heartfelt-orchestral

@@ -1,0 +1,48 @@
+# Output formats. `safe` = fraction of height kept clear at top/bottom for platform UI.
+reel-9x16:
+  label: Reel / Short / TikTok (vertical)
+  width: 1080
+  height: 1920
+  fps: 30
+  aspect: "9:16"
+  safe: {top: 0.12, bottom: 0.22}
+  platforms: [Instagram Reels, YouTube Shorts, TikTok, Facebook Reels, Snapchat]
+  max_seconds: 90
+landscape-16x9:
+  label: YouTube / landscape
+  width: 1920
+  height: 1080
+  fps: 30
+  aspect: "16:9"
+  safe: {top: 0.05, bottom: 0.10}
+  platforms: [YouTube, Vimeo, LinkedIn, X]
+landscape-4k:
+  label: 4K landscape
+  width: 3840
+  height: 2160
+  fps: 30
+  aspect: "16:9"
+  safe: {top: 0.05, bottom: 0.10}
+square-1x1:
+  label: Square feed post
+  width: 1080
+  height: 1080
+  fps: 30
+  aspect: "1:1"
+  safe: {top: 0.06, bottom: 0.10}
+  platforms: [Instagram feed, Facebook feed, LinkedIn]
+portrait-4x5:
+  label: Portrait feed post
+  width: 1080
+  height: 1350
+  fps: 30
+  aspect: "4:5"
+  safe: {top: 0.06, bottom: 0.12}
+  platforms: [Instagram feed, Facebook feed]
+cinema-21x9:
+  label: Cinematic widescreen
+  width: 2560
+  height: 1080
+  fps: 24
+  aspect: "21:9"
+  safe: {top: 0.05, bottom: 0.10}

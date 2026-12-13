@@ -1,0 +1,20 @@
+id: 2d-kids-cartoon
+label: 2D Kids Cartoon
+kind: 2d
+best_for: kids stories, nursery tales, moral stories, animal adventures, preschool learning
+description: Bright flat-color TV cartoon with bold outlines, friendly animals and lush simple backgrounds.
+look: >-
+  2D cartoon animation frame, kids TV show style, clean bold outlines, flat vibrant colors with soft cel shading,
+  friendly rounded character design, big expressive eyes, simple painted background with palm trees and huts,
+  bright cheerful daylight, vector-like clarity
+lighting: bright even daylight, soft pastel sky, gentle shadows
+palette: [indigo, sky blue, leaf green, sand pink, sunshine yellow]
+character_design: anthropomorphic animal, big head and eyes, wide smile, bendy limbs, one clear body color with lighter belly
+motion: >-
+  bouncy 2D cartoon animation, rubber-hose limbs, squash and stretch, clear readable poses,
+  on-model character, smooth 2D animation, no 3D shading, no morphing
+negative: 3D render, photorealistic, scary, dark, gore, text, watermark, logo, extra limbs
+default_cameras: [static, pan-right, push-in, pull-out]
+caption_preset: karaoke
+voice: en-US-AnaNeural
+music_mood: playful-bouncy

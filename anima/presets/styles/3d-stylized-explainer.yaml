@@ -1,0 +1,21 @@
+id: 3d-stylized-explainer
+label: 3D Stylized Explainer
+kind: 3d
+best_for: viral explainers, "why does X happen" stories, faceless channels, narrated shorts
+description: Game-engine stylized 3D world, simple round-headed stick-figure characters, cinematic cameras, golden daylight.
+look: >-
+  stylized 3D animation still, real-time game engine render, Unreal Engine 5 look,
+  painterly stylized foliage, soft global illumination, volumetric sunlight, crisp shadows,
+  saturated but natural colors, cinematic depth of field, highly detailed environment,
+  simple characters with large round white heads, dot eyes and expressive eyebrows, thin stick limbs
+lighting: warm golden-hour sun, blue sky with puffy stylized clouds; night scenes use moody rain, wet asphalt and neon sign glow
+palette: [grass green, sky blue, asphalt grey, sign red, sheriff green, warm wood]
+character_design: big round white head, minimal face (dot eyes, bold eyebrows, simple mouth), stick body, one iconic costume item (hat, cap, mustache, uniform)
+motion: >-
+  smooth cinematic camera movement, physically plausible motion, natural weight and inertia,
+  slight motion blur, no morphing, character keeps exact design
+negative: photorealistic humans, realistic faces, extra limbs, deformed hands, morphing, flicker, text artifacts, watermark, low detail
+default_cameras: [push-in, tracking, low-angle, crane-up, pov]
+caption_preset: word-pop
+voice: en-US-AndrewMultilingualNeural
+music_mood: curious-documentary

@@ -39,7 +39,7 @@ jobs:
     env:
       PYTHONUTF8: "1"
       BUFFER_TARGET: "3"
-      PIPELINE: "film"
+      PIPELINE: "anima"
       PYTHONPATH: ${{ github.workspace }}
     steps:
       - name: Checkout

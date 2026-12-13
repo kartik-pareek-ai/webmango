@@ -1,0 +1,18 @@
+id: pixel-art
+label: Pixel Art
+kind: 2d
+best_for: gaming, retro, nostalgia, tech history
+description: 16-bit retro game look with crisp pixels and limited palette.
+look: >-
+  16-bit pixel art, retro video game scene, crisp pixels, limited color palette, dithering,
+  side-scrolling composition, no anti-aliasing
+lighting: flat retro lighting, simple highlights
+palette: [deep purple, cyan, hot pink, lime, black]
+character_design: small sprite characters with big heads, 3-4 color shading
+motion: >-
+  sprite animation, few-frame walk cycles, parallax scrolling layers, retro feel, keep pixel grid
+negative: smooth gradients, 3D, photorealistic, blurry, text, watermark
+default_cameras: [pan-right, static]
+caption_preset: word-pop
+voice: en-US-ChristopherNeural
+music_mood: chiptune

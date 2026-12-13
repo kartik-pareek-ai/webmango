@@ -291,9 +291,13 @@ def top_up(target: int | None = None) -> int:
         tries += 1
         print(f"[buffer] building video {len(pending_videos()) + made + 1}/{target}...")
         try:
-            if config.get("PIPELINE", "dm").lower() == "film":
+            pipeline = config.get("PIPELINE", "dm").lower()
+            if pipeline == "film":
                 from . import film_pipeline
                 film_pipeline.build()
+            elif pipeline == "anima":
+                from . import anima_pipeline
+                anima_pipeline.build()
             else:
                 dm_pipeline.build()
             made += 1

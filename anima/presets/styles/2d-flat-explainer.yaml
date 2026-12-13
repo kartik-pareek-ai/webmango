@@ -1,0 +1,19 @@
+id: 2d-flat-explainer
+label: 2D Flat Motion-Graphics
+kind: 2d
+best_for: tech/business explainers, how-it-works, product, data stories, education
+description: Clean flat vector illustration with geometric shapes and smooth motion-graphics animation.
+look: >-
+  flat vector illustration, motion graphics style, clean geometric shapes, limited modern palette,
+  subtle grain texture, isometric hints, minimal characters with simple faces, generous negative space
+lighting: flat, no harsh shadows, soft long shadows optional
+palette: [navy, coral, mint, warm yellow, off-white]
+character_design: minimal flat people, simple shapes, no outlines, solid colors
+motion: >-
+  smooth motion graphics animation, elements pop in with overshoot, shapes transform cleanly,
+  ease-in-out, kinetic layout
+negative: 3D, photorealistic, cluttered, text artifacts, watermark
+default_cameras: [static, push-in, pan-right]
+caption_preset: karaoke
+voice: en-US-AvaMultilingualNeural
+music_mood: upbeat-corporate

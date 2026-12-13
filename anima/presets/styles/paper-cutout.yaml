@@ -1,0 +1,19 @@
+id: paper-cutout
+label: Paper Cut-out
+kind: 2d
+best_for: history, folk tales, education, poetic stories
+description: Layered paper craft with depth, shadows between layers and textured paper.
+look: >-
+  layered paper cut-out art, handcrafted paper diorama, visible paper texture and torn edges,
+  soft drop shadows between layers, parallax depth, craft illustration
+lighting: soft directional light casting layer shadows
+palette: [cream, rust, teal, mustard, charcoal]
+character_design: flat paper puppet characters with jointed limbs, simple faces
+motion: >-
+  paper puppet animation, jointed limb movement, parallax layer motion, gentle sway,
+  no morphing, keep paper texture
+negative: 3D render, photorealistic, glossy, text, watermark
+default_cameras: [pan-right, push-in, static]
+caption_preset: subtitle
+voice: en-GB-SoniaNeural
+music_mood: folk-storytelling

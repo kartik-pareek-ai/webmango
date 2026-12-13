@@ -1,0 +1,19 @@
+id: 2d-anime
+label: 2D Anime
+kind: 2d
+best_for: drama, action, motivational, lo-fi stories, romance, fantasy
+description: Hand-painted anime look with dramatic skies, cel shading and cinematic composition.
+look: >-
+  anime film still, hand-drawn cel shading, detailed painted background, dramatic cumulus sky,
+  vivid color grading, lens flare, cinematic composition, expressive anime character with detailed eyes
+lighting: dramatic backlight, sunset or blue-hour, light rays, glowing particles
+palette: [deep blue, sunset orange, white highlights, magenta accent]
+character_design: anime proportions, distinctive hairstyle and color, signature outfit, expressive eyes
+motion: >-
+  anime animation, hair and cloth blowing in wind, dynamic camera, speed lines for action,
+  consistent character, no morphing
+negative: 3D render, western cartoon, photorealistic, deformed hands, extra fingers, text, watermark
+default_cameras: [low-angle, push-in, whip-pan, tracking]
+caption_preset: subtitle
+voice: en-US-BrianMultilingualNeural
+music_mood: epic-cinematic

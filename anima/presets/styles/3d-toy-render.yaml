@@ -1,0 +1,21 @@
+id: 3d-toy-render
+label: 3D Glossy Toy
+kind: 3d
+best_for: cute characters, satisfying loops, kids, product mascots, ASMR-style reels
+description: Glossy plastic/vinyl toy characters on a studio set with reflective floor and soft rim light.
+look: >-
+  3D render of a glossy vinyl toy character, smooth plastic and soft rubber materials,
+  subsurface scattering, studio lighting with soft key light and colored rim light,
+  reflective dark floor, shallow depth of field, octane render, cute stylized proportions,
+  big googly eyes, clean simple shapes
+lighting: dark teal studio backdrop, soft top key, pink and cyan rim lights, glossy reflections
+palette: [lime green, hot pink, deep teal, warm wood, chrome]
+character_design: chunky simple body, oversized head, giant expressive eyes, one bright signature color, tiny limbs
+motion: >-
+  bouncy squash-and-stretch toy motion, playful anticipation and overshoot, smooth slow camera orbit,
+  stable materials, no morphing
+negative: realistic human, horror, grain, messy background, text, watermark, extra eyes, melting shapes
+default_cameras: [orbit-left, push-in, static, top-down]
+caption_preset: word-pop
+voice: en-US-AnaNeural
+music_mood: playful-bouncy

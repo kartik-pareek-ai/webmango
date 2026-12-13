@@ -1,0 +1,19 @@
+id: watercolor-storybook
+label: Watercolor Storybook
+kind: 2d
+best_for: bedtime stories, poems, gentle kids tales, emotional narration
+description: Soft hand-painted picture-book illustrations with ink lines and paper texture.
+look: >-
+  children's picture book illustration, soft watercolor washes, delicate ink linework,
+  visible paper texture, gentle pastel colors, whimsical cozy atmosphere
+lighting: soft diffused light, warm glow
+palette: [peach, sage, powder blue, butter yellow, warm grey]
+character_design: soft round shapes, small dot eyes, rosy cheeks, cozy clothes
+motion: >-
+  gentle slow animation, soft breathing motion, drifting particles, painterly consistency,
+  no morphing
+negative: 3D, harsh contrast, photorealistic, scary, text, watermark
+default_cameras: [pan-right, push-in, pull-out]
+caption_preset: subtitle
+voice: en-US-JennyNeural
+music_mood: lullaby
