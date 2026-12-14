@@ -49,6 +49,10 @@ def _providers() -> list[tuple[str, str, str, str, dict]]:
     gem = config.get("GEMINI_API_KEY")
     if gem:
         out.append(("Gemini", GEMINI_URL, gem, config.get("GEMINI_MODEL", GEMINI_MODEL), {}))
+    # Last resort: Pollinations text — free, no key, but ~1 reply/45s. Sirf tab
+    # kaam aata hai jab koi aur key na ho (local demo / emergency).
+    out.append(("Pollinations", "https://text.pollinations.ai/openai",
+                "pollinations", config.get("POLLINATIONS_MODEL", "openai"), {}))
     return out
 
 

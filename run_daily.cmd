@@ -1,5 +1,5 @@
 @echo off
-REM Runs one video on the queue and posts it to YouTube + Instagram.
+REM reco.ia local daily run — buffer top-up + upload (scheduler catchup).
 cd /d "%~dp0"
 call .venv\Scripts\activate.bat
-python -m autopost.main run --count 1
+python -m autopost.scheduler catchup

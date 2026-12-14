@@ -277,3 +277,8 @@ def build(topic: str | None = None) -> dict:
     (dest_dir / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"[anima] ready -> {dest_dir}")
     return meta
+
+
+if __name__ == "__main__":
+    # local demo: python -m autopost.anima_pipeline ["topic"]
+    build(sys.argv[1] if len(sys.argv) > 1 else None)
