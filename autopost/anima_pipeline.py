@@ -70,9 +70,14 @@ Output EXACTLY this JSON shape and nothing else:
   ]
 }}
 
-Rules:
-- 6 to 8 scenes. Scene 1 is the hook, last is the payoff + follow CTA.
-- Narration: simple words, numbers as digits, ~2.6 words/second pace.
+Rules (craft data: shorts under ~45s perform best, ~2.6 words/sec, new shot every ~4s):
+- 7 to 9 scenes. Scene 1 is the hook, last is the payoff + follow CTA.
+- Narration: ONE idea per line, simple words, numbers as digits, 8-12 words per line.
+- Scene 1 hook must start MID-THOUGHT — no greeting, no "in this video". Use a
+  contradiction ("X should not be possible"), a shocking number, a question,
+  or "you"-direct address. The first frame must already show the promise.
+- Middle scenes escalate one step each; last scene pays off AND loops back
+  toward the hook, then "Follow for more".
 - 1-2 characters max. Reuse the SAME character id and SAME puppet colors in every scene.
 - puppet.kind must be one of: {puppets}. puppet fields: skin/fur/top/bottom/shoes/eyes are hex colors;
   hair: short|bob|long|ponytail|pigtails|spiky|curly|bun|bald|none; dress: true/false; accessory: [glasses|mustache|cap|straw_hat|bow|scarf].
@@ -195,7 +200,7 @@ def _storyboard(topic: str, notes: str) -> dict:
         "title": re.sub(r"\s+", " ", str(data.get("title") or topic)).strip()[:60] or topic,
         "format": "reel-9x16",
         "style": data.get("style") if data.get("style") in STYLES else "2d-flat-explainer",
-        "target_seconds": 45,
+        "target_seconds": 40,
         "tone": str(data.get("tone") or "curious"),
         "language": "en",
         "voice": {"engine": "edge-tts", "voice": "en-US-AndrewNeural", "rate": "-4%"},
