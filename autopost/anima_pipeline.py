@@ -214,7 +214,10 @@ def build(topic: str | None = None) -> dict:
     if not topic:
         topic = research.pick_topic()
     print(f"[anima] topic: {topic}")
-    notes = "; ".join(research.fetch_trends(limit=8)[:5])
+    notes = "; ".join(x for x in [
+        research.research_topic(topic),
+        *research.fetch_trends(limit=8)[:5],
+    ] if x)
     sb = _storyboard(topic, notes)
     slug = _slug(sb["title"])
     project = PROJECTS / slug

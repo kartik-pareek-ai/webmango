@@ -1,51 +1,75 @@
-# reco.ia — free cartoon Shorts for YouTube + Instagram
+# reco.ia — free animated Shorts for YouTube + Instagram
 
-Ek topic do, ek short video ban ke YouTube **aur** Instagram Reel dono par upload ho jayi.
-Sab kuch free chalta hai: koi paid server nahi, koi paid API nahi.
+Ek button dabao (`START.bat`), ek animated short video ban ke YouTube **aur**
+Instagram Reel dono par upload ho jayi. Sab kuch **local PC** pe chalta hai —
+koi cloud server nahi, koi paid API nahi.
 
-> **Roz ka kaam cloud par chalta hai (100% free GitHub Actions).**
-> Roz 7:00 IST par 1 video banti hai, dono platform par jati hai, phir uska folder khud delete hota hai.
-> Deploy aur dekh-rekh: `cloud/README.md`.
+## Start button (daily use)
+
+`START.bat` double-click karo. Ye khud ye sab karta hai:
+
+1. **Topic research** — 182 pre-checked true-story ideas (history, science,
+   animals, space, money, myths... koi bhi field) + trending headlines se
+   ek topic chunta hai, Wikipedia se uska research note nikalta hai.
+2. **Script** — free LLM se 7-9 scene ka storyboard (hook → payoff → CTA).
+3. **Video** — ANIMA engine: code-drawn animation, characters, lip-sync,
+   karaoke captions, entity cards (tool/site mention pe screenshot/clip).
+   ~5-10 minute me ready.
+4. **Upload** — YouTube Shorts + Instagram Reel.
 
 ## About the channel
 
 - **Naam:** reco.ia
 - **Handle:** `@reco.ia` (Instagram live, YouTube par bhi yahi handle rakhna hai)
-- **Kya milta hai:** har din ek chhoti video — AI tools, apps, tips aur recommendations.
-  Har video cartoon style me banti hai.
-- **Format:** 1080x1920 vertical, 30-55 second, English narration (`bm_lewis`), on-screen captions.
+- **Kya milta hai:** har video ek animated story — koi bhi topic, koi bhi field.
+- **Format:** 1080x1920 vertical, ~40 second, English narration (edge-tts),
+  on-screen karaoke captions.
 
 ## How one video is made
 
 ```
-topic (research / topics.txt)
-  -> script (free LLM, 7-9 scenes + on-screen text + drawing keywords)
-  -> voice (Kokoro local, free)      -> voice/NNN.wav + word timings
-  -> autopost/paper.py (Pillow frames + ffmpeg) -> MP4 1080x1920
+topic (idea-bank.md 182 ideas + trends + Wikipedia research)
+  -> storyboard (free LLM: NVIDIA -> OpenRouter -> Groq -> Gemini -> Pollinations)
+  -> voice (edge-tts, free, real word timings)
+  -> anima/scripts/anima.py build -> MP4 1080x1920
+  -> entity cards overlay (tool/site mention -> screenshot/stock clip)
   -> YouTube Shorts upload -> Instagram Reel upload
 ```
 
+## Setup (ek baar)
+
+1. `.env.example` copy karke `.env` banao; kam se kam ek LLM key bharo
+   (`GROQ_API_KEY` sabse aasan free option — console.groq.com).
+2. YouTube + Instagram credentials bharo (`.env.example` me comments hain).
+3. `START.bat` dabao — bas.
+
+Aur commands (manual):
+- `python -m autopost.scheduler status` — buffer aur agla slot dekho
+- `python -m autopost.scheduler once` — START.bat ka hi kaam (bina pause ke)
+- `python -m autopost.scheduler catchup` — PC on hote hi missed upload + buffer
+- `python -m autopost.anima_pipeline "topic"` — bina upload ke sirf video banao
+
 ## What a video looks like
 
-- **Cartoon look (default `cartoon9x16`):** animated cartoon scenes browser me render hote hain
-  (Node + headless Chromium). Script ke scenes ko style templates me convert karke player chalata hai.
-- **Paper look (`paper9x16`):** aged cream paper, torn paper cards, pencil drawings jo live banti hain,
-  40+ drawing, map pencil se. Pillow + ffmpeg se, no browser.
-- **Map style (`atlas9x16`):** antique map documentary — pins, routes, real photos
-  (Wikimedia/Openverse, free).
-- **Music:** story ke mood se khud chunti hai (calm / mystery / epic / warm / cosmos).
-  Fix karna ho to script me `"music": "epic"` likh do.
-- **Photos:** `atlas9x16` par photos Wikimedia/Openverse se aati hain (free).
-  `cartoon9x16` aur `paper9x16` me photos nahi lagti.
-- **Speed:** ek 30-55s video ka render is PC par ~3-4 minute, GitHub runner par ~4-5 minute.
+- **ANIMA animation (`PIPELINE=anima`, default):** code-drawn 2D cartoon —
+  puppet characters jo walk/talk/wave karte hain, lip-sync, camera moves
+  (push-in, pan, crash-zoom), karaoke word captions. Style LLM choose karta
+  hai (`2d-flat-explainer`, `2d-anime`, `paper-cutout`...).
+- **Entity cards:** jab narration me koi real tool/app/site/company aaye,
+  usi word ke time upar uska screenshot (official site) ya stock clip aata
+  hai — dark label bar ke saath. `PEXELS_API_KEY`/`PIXABAY_API_KEY` ho to
+  real video clip, warna screenshot/text card.
+- **B-roll:** LLM chahe to kisi scene me real stock footage daal sakta hai
+  (Pexels/Pixabay), baaki scenes animated rehte hain.
+- **Speed:** ek ~40s video is PC par ~5-10 minute me ready.
 
 ## Rules the robot follows
 
 - Video tabhi "done" hoti hai jab YouTube **aur** Instagram dono par jaye. Ek platform fail ho
   to sirf wahi dobara try hota hai, dusra duplicate nahi hota. Dono done par folder khud delete.
-- 1 upload/day per platform. Roz 7:00 IST, hafte ke 7 din. Backlog ek saath nahi jata.
-- Weekly style trial `learnings.json` update karta hai, aur wo lessons agle script ke prompt me
-  judte hain. Chuna gaya topic `topics_used.txt` me likha jata hai taaki repeat na ho.
+- `START.bat` se jitni baar chaho video banao+upload karo; `catchup` scheduled task se
+  PC on hote hi missed upload cover karta hai. Chuna hua topic `topics_used.txt` me
+  likha jata hai taaki repeat na ho (idea-bank ke 182 topics bhi same list me count hote hain).
 
 ## Setup (local, manual/test ke liye)
 

@@ -461,6 +461,35 @@ def catchup() -> int:
     return code
 
 
+def once() -> int:
+    """Ek button wala flow: 1 nayi video banao, phir USI video ko upload karo."""
+    pipeline = config.get("PIPELINE", "dm").lower()
+    if pipeline == "film":
+        from . import film_pipeline
+        meta = film_pipeline.build()
+    elif pipeline == "anima":
+        from . import anima_pipeline
+        meta = anima_pipeline.build()
+    else:
+        meta = dm_pipeline.build()
+    print(f"[once] video ready: {meta.get('title')}")
+    try:
+        result = dm_pipeline.post(meta, "public", True, True)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[once] upload crash: {exc}")
+        return 1
+    for platform in PLATFORMS:
+        if _platform_done(result, platform):
+            _record_posted(result)
+            print(f"[once] {platform} done: {meta.get('title')}")
+    if _all_done(result):
+        _remove_posted_video(result)
+    state = _load_state()
+    state["last_upload_day"] = datetime.now().strftime("%Y-%m-%d")
+    _save_state(state)
+    return 0
+
+
 def tick(force: bool = False) -> int:
     """Upload the oldest buffered video if an upload slot is due (or --force)."""
     state = _load_state()
@@ -513,6 +542,9 @@ def main(argv: list[str] | None = None) -> int:
     p_build = sub.add_parser("build", help="top up the buffer (build videos, no upload)")
     p_build.add_argument("--count", type=int, default=0, help="buffer target to reach")
     p_build.set_defaults(func=lambda a: (top_up(a.count or None), 0)[1])
+
+    p_once = sub.add_parser("once", help="ek button: 1 video banao + turant upload karo")
+    p_once.set_defaults(func=lambda a: once())
 
     p_tick = sub.add_parser("tick", help="upload one due video (Task Scheduler entry point)")
     p_tick.add_argument("--force", action="store_true", help="upload now regardless of slot")
