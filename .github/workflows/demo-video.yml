@@ -2,7 +2,7 @@ name: Demo video (manual, no upload)
 
 # Manual demo: ek video banata hai aur artifact me deta hai. Upload kabhi nahi.
 # "Demo video do" bolne par yahi chalega — PC par kuch load karne ki zaroorat nahi.
-# reco.ia fast pipeline: paper9x16 + edge-tts — no Node, no Chromium, no Kokoro.
+# Web Mango fast pipeline: paper9x16 + edge-tts — no Node, no Chromium, no Kokoro.
 
 on:
   workflow_dispatch:

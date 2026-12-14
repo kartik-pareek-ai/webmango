@@ -128,7 +128,7 @@ def _script(topic: str, notes: str) -> dict:
 
 
 def _horde_headers() -> dict:
-    return {"apikey": HORDE_KEY, "Client-Agent": "recoia-film:1.0"}
+    return {"apikey": HORDE_KEY, "Client-Agent": "webmango-film:1.0"}
 
 
 def _image_submit(prompt: str) -> str | None:

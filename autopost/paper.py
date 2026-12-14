@@ -432,7 +432,7 @@ def scene_title(img, d, sc, idx, total, progress: float = 1.0):
     soft_blob(img, W * 0.82, 300, 230, 260, (176, 150, 108, 46), seed=idx)
     if not sc.get("places"):
         img.alpha_composite(halftone(560, INK, 18, 5.0), (0, H - 900))
-    _header(d, sc.get("kicker", "RECO.IA PICKS"))
+    _header(d, sc.get("kicker", "WEB MANGO PICKS"))
     f, lines = fit(sc.get("title", "").upper(), "heavy", 128, W - 172, 3)
     y = block(d, (86, 300), lines, f, INK, 0.98)
     d.line([86, y + 22, 86 + 150, y + 22], fill=ACCENT, width=10)
@@ -1079,7 +1079,7 @@ def scene_end(img, d, sc, idx, total, progress: float = 1.0):
             _text_fade(d, ((W - wln) / 2, 810 + len(lines) * 114 + 86 + i * step_s), ln, fs, GREY, lt, rise=12)
     brand_t = _fade01(progress, 0.80, 0.14)
     if brand_t > 0:
-        caps(d, (cx - 148, H - 700), "RECO.IA", 28, (*INK, int(255 * brand_t)), 4.6)
+        caps(d, (cx - 148, H - 700), "WEB MANGO", 28, (*INK, int(255 * brand_t)), 4.6)
 
 
 # --------------------------------------------------------------------- maps

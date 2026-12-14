@@ -1,7 +1,7 @@
 name: Daily video
 
 # FREE GitHub Actions plan: private repo = $12/month included = ~2,000 Linux minutes per ACCOUNT (per repo nahi, sab repos share karte hain).
-# reco.ia LOCAL PC pe chalta hai (GPU + 8-core CPU) — GitHub Actions pe NAHI.
+# Web Mango LOCAL PC pe chalta hai (GPU + 8-core CPU) — GitHub Actions pe NAHI.
 # Ye workflow sirf manual emergency ke liye rakha hai (schedule disabled).
 # Local run: schedule_setup.ps1 se Task Scheduler (RecoCatchup logon+18:30).
 

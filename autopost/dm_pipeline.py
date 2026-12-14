@@ -110,7 +110,7 @@ Output EXACTLY this JSON shape:
 }}
 
 Scene templates (use only these):
-- title:    {{"t":"title","kicker":"RECO.IA PICKS","title":"BIG TITLE","sub":"one short line"}}
+- title:    {{"t":"title","kicker":"WEB MANGO PICKS","title":"BIG TITLE","sub":"one short line"}}
 - draw:     {{"t":"draw","kicker":"THE PICTURE","title":"two to four words","icons":["ship","port"],"labels":["a port","cargo"],"caption":""}}
 - map:      {{"t":"map","kicker":"ON THE MAP","places":[{{"name":"Place"}},{{"name":"Place"}}],"highlight":["IND"],"caption":"Region"}}
 - journey:  {{"t":"journey","kicker":"THE JOURNEY","mode":"train","places":[{{"name":"Bombay"}},{{"name":"Thane"}}],"caption":"Bombay to Thane"}}
@@ -744,7 +744,7 @@ Scenes (in order):
 For every scene choose exactly one "t" from:
 title, draw, map, journey, year, fact, quote, timeline, points, big, end
 and the fields that template needs:
-- title:    {{"t":"title","kicker":"RECO.IA PICKS","title":"3-5 WORDS","sub":"short line","places":[{{"name":"Bombay"}},{{"name":"Thane"}}]}}
+- title:    {{"t":"title","kicker":"WEB MANGO PICKS","title":"3-5 WORDS","sub":"short line","places":[{{"name":"Bombay"}},{{"name":"Thane"}}]}}
   (front page par hamesha NAMED map strip lagao: "places" me wo 2 jagah jinse baat shuru hoti hai)
 - draw:     {{"t":"draw","kicker":"THE PICTURE","title":"2-4 words","icons":["train"],"labels":["steam engine"]}}
 - map:      {{"t":"map","kicker":"ON THE MAP","places":[{{"name":"Place"}}],"highlight":["IND"],"caption":"Region"}}

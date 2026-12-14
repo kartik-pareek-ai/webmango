@@ -1,4 +1,4 @@
-# reco.ia — free animated Shorts for YouTube + Instagram
+# Web Mango — free animated Shorts for YouTube + Instagram
 
 Ek button dabao (`START.bat`), ek animated short video ban ke YouTube **aur**
 Instagram Reel dono par upload ho jayi. Sab kuch **local PC** pe chalta hai —
@@ -19,8 +19,8 @@ koi cloud server nahi, koi paid API nahi.
 
 ## About the channel
 
-- **Naam:** reco.ia
-- **Handle:** `@reco.ia` (Instagram live, YouTube par bhi yahi handle rakhna hai)
+- **Naam:** Web Mango (existing YouTube channel reuse — purana manga video rehne diya hai)
+- **Handle:** YouTube par jo bhi set kiya; Instagram account `@reco.ia`
 - **Kya milta hai:** har video ek animated story — koi bhi topic, koi bhi field.
 - **Format:** 1080x1920 vertical, ~40 second, English narration (edge-tts),
   on-screen karaoke captions.

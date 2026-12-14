@@ -1,4 +1,4 @@
-"""Long video (weekly 2x, 10-15 min, YouTube only) - reco.ia.
+"""Long video (weekly 2x, 10-15 min, YouTube only) - Web Mango.
 
 Shorts system ko haath NAHI lagata. Ye alag module hai:
 - Topic: research.pick_topic (wahi shared pool, used mark hota hai)
