@@ -153,11 +153,12 @@ def _remove_posted_video(meta: dict) -> None:
         print("[cleanup] ek platform baaki hai, video rakhi gayi hai")
         return
     _record_posted(meta)
-    # 2) ready/ aur docmachine/videos/ dono copy hatao
+    # 2) ready/ + docmachine/videos/ + anima_projects/ copies hatao
     slug = meta.get("slug", "")
     for folder in [
         Path(meta.get("_ready_dir") or str(READY / slug)),
         VIDEOS_DIR / slug if slug else None,
+        ROOT / "anima_projects" / slug if slug else None,
     ]:
         if folder and folder.exists() and folder.is_dir():
             try:

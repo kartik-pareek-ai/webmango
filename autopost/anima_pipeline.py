@@ -66,7 +66,7 @@ Output EXACTLY this JSON shape and nothing else:
       }},
       "pop": "optional big on-screen word",
       "broll": "optional 2-4 word stock footage search",
-      "card": {{"term": "ProductName", "url": "https://official.site", "query": "short stock search"}}}}
+      "card": {{"term": "Key detail label", "query": "3-6 word image search", "url": ""}}}}
   ]
 }}
 
@@ -96,10 +96,15 @@ Rules (craft data: shorts under ~45s perform best, ~2.6 words/sec, new shot ever
   (e.g. "person using laptop", "city night timelapse", "coffee shop").
   Use it for establishing/object/place shots; keep character/emotion scenes animated.
   Max 4 scenes with broll.
-- card: OPTIONAL per scene — only when the narration names a real product, app, tool,
-  website, company or place the viewer might look up. term = its name; url = official
-  site (https://...); query = 2-4 word stock-footage search. Max 4 cards per video,
-  prefer the most useful ones. No card for generic words.
+- card: REQUIRED on EVERY scene — a picture card that stays at the top of the
+  frame for the whole scene while the detail is explained.
+  term = 2-4 word label naming the key detail in this scene's narration
+  (e.g. "Mine flooding", "65 miners trapped", "Rescue ropes").
+  query = 3-6 word search for a real photo of that detail
+  (e.g. "coal mine tunnel water", "mine rescue team").
+  url = official https site ONLY when the detail is a real product/app/company
+  the viewer might look up; otherwise use "". Pick the most visual detail
+  of the narration, not a generic word.
 - No emojis, no real people, no violence. Real product/tool names are allowed
   (they make good cards) but do not invent fake brand names."""
 
@@ -125,26 +130,30 @@ def _fallback_storyboard(topic: str) -> dict:
             "voice": "en-US-JennyNeural",
         }],
         "scenes": [
-            {"narration": f"This is the story of {topic}, and it starts right now.",
+            {"id": "s01", "narration": f"This is the story of {topic}, and it starts right now.",
              "shot": "wide", "camera": "push-in", "mood": "curious",
+             "card": {"term": "Story begins", "query": topic[:60], "url": ""},
              "motion": {"background": {"preset": "outdoor", "time": "day", "ground_type": "grass"},
                         "cast": [{"id": "hero", "x": 0.5, "expression": "surprised"}],
                         "actions": [{"who": "hero", "do": "jump", "at": 0.5, "dur": 1.0}],
                         "speaker": "hero"}},
-            {"narration": "But then something unexpected happened, and everything changed.",
+            {"id": "s02", "narration": "But then something unexpected happened, and everything changed.",
              "shot": "medium", "camera": "pan-right", "mood": "tense",
+             "card": {"term": "Unexpected turn", "query": "surprise twist dramatic", "url": ""},
              "motion": {"background": {"preset": "outdoor", "time": "sunset", "ground_type": "dirt"},
                         "cast": [{"id": "hero", "x": 0.4, "expression": "worried"}],
                         "actions": [{"who": "hero", "do": "think", "at": 0.3, "dur": 1.5}],
                         "speaker": "hero"}},
-            {"narration": "And that is how it ended, with a lesson worth remembering forever.",
+            {"id": "s03", "narration": "And that is how it ended, with a lesson worth remembering forever.",
              "shot": "wide", "camera": "pull-out", "mood": "warm",
+             "card": {"term": "Lesson learned", "query": "wisdom lesson sunrise", "url": ""},
              "motion": {"background": {"preset": "outdoor", "time": "evening", "ground_type": "grass"},
                         "cast": [{"id": "hero", "x": 0.5, "expression": "happy"}],
                         "actions": [{"who": "hero", "do": "celebrate", "at": 0.5, "dur": 1.5}],
                         "speaker": "hero"}},
-            {"narration": "Follow for one new animated story every single day.",
+            {"id": "s04", "narration": "Follow for one new animated story every single day.",
              "shot": "medium", "camera": "push-in", "mood": "warm",
+             "card": {"term": "New story daily", "query": "cartoon subscribe bell", "url": ""},
              "motion": {"background": {"preset": "outdoor", "time": "day", "ground_type": "grass"},
                         "cast": [{"id": "hero", "x": 0.5, "expression": "happy"}],
                         "actions": [{"who": "hero", "do": "wave", "at": 0.4, "dur": 1.2}],
@@ -198,6 +207,9 @@ def _storyboard(topic: str, notes: str) -> dict:
         return _fallback_storyboard(topic)
     return {
         "title": re.sub(r"\s+", " ", str(data.get("title") or topic)).strip()[:60] or topic,
+        "hook": re.sub(r"\s+", " ", str(data.get("hook") or data.get("title") or topic)).strip()[:200],
+        "tags": [re.sub(r"[^a-zA-Z0-9]", "", str(t))[:30] for t in (data.get("tags") or ["shorts", "story"])
+                 if re.sub(r"[^a-zA-Z0-9]", "", str(t))][:6] or ["shorts"],
         "format": "reel-9x16",
         "style": data.get("style") if data.get("style") in STYLES else "2d-flat-explainer",
         "target_seconds": 40,

@@ -15,3 +15,5 @@ docmachine/studio/models/*.bin
 docmachine/studio/node_modules/
 *.log
 anima_projects/
+
+ig_token.tmp
