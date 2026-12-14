@@ -1,14 +1,13 @@
 name: Daily video
 
-# FREE GitHub Actions plan: private repo = $12/month included = ~2,000 Linux minutes per ACCOUNT (per repo nahi, sab repos share karte hain).
-# Web Mango LOCAL PC pe chalta hai (GPU + 8-core CPU) — GitHub Actions pe NAHI.
-# Ye workflow sirf manual emergency ke liye rakha hai (schedule disabled).
-# Local run: schedule_setup.ps1 se Task Scheduler (RecoCatchup logon+18:30).
+# Daily automation GitHub Actions pe chalta hai (PC off ho tab bhi).
+# Private repo = ~2,000 free Linux minutes/month per account.
+# Steady state: ~1 build + 1 upload/day ≈ 15-25 min ≈ ~600 min/month — budget ke andar.
+# Buffer state actions/cache se agle run me restore hota hai.
 
 on:
-  # schedule disabled — pipeline local PC pe hai
-  #   - cron: "23 1 * * *"
-  #   - cron: "43 12 * * *"
+  schedule:
+    - cron: "30 1 * * *"   # 07:00 IST daily
   workflow_dispatch:
     inputs:
       mode:
@@ -31,7 +30,7 @@ concurrency:
 jobs:
   video:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       PYTHONUTF8: "1"
       BUFFER_TARGET: "3"
