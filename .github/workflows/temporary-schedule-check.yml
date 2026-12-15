@@ -1,0 +1,16 @@
+name: Temporary schedule check
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+
+jobs:
+  verify-schedule:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm scheduled event
+        env:
+          ACTUAL_CRON: ${{ github.event.schedule }}
+        run: |
+          echo "Scheduled trigger received at $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+          test "$ACTUAL_CRON" = "*/5 * * * *"
