@@ -21,6 +21,7 @@ NVIDIA_MODELS = [
 OPENROUTER_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"
 GROQ_MODEL = "openai/gpt-oss-120b"
 GEMINI_MODEL = "gemini-3.5-flash-lite"
+_RATE_LIMITED_PROVIDERS: set[tuple[str, str]] = set()
 
 
 def _env_models(name: str, default: list[str]) -> list[str]:
@@ -108,6 +109,10 @@ Answer with exactly this JSON shape:
 
 
 def _chat(url: str, api_key: str, model: str, prompt: str, extra_headers: dict | None = None) -> str:
+    provider = (url, model)
+    if provider in _RATE_LIMITED_PROVIDERS:
+        raise RuntimeError(f"{model} was rate-limited earlier in this run")
+
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
     if extra_headers:
         headers.update(extra_headers)
@@ -124,9 +129,20 @@ def _chat(url: str, api_key: str, model: str, prompt: str, extra_headers: dict |
     for attempt in range(3):
         try:
             resp = requests.post(url, json=payload, headers=headers, timeout=120)
+            if resp.status_code == 429:
+                _RATE_LIMITED_PROVIDERS.add(provider)
+                resp.raise_for_status()
             if resp.status_code in (429, 500, 502, 503) and attempt < 2:
                 time.sleep(3 * (attempt + 1))
                 continue
+        except requests.HTTPError as exc:
+            if exc.response is not None and exc.response.status_code == 429:
+                raise
+            last_exc = exc
+            if attempt < 2:
+                time.sleep(2)
+                continue
+            raise
         except requests.RequestException as exc:
             last_exc = exc
             if attempt < 2:

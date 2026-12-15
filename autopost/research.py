@@ -220,6 +220,7 @@ def _clean_topic(s: str) -> str:
 
 
 def _llm_pick(candidates: list[str], trends: list[str]) -> str:
+    topic_candidates = random.sample(candidates, min(12, len(candidates)))
     prompt = (
         "You run a faceless animated-short channel (YouTube Shorts + Instagram Reels) "
         "for Indian viewers. Videos are cute code-drawn animated stories, 40 seconds. "
@@ -229,8 +230,8 @@ def _llm_pick(candidates: list[str], trends: list[str]) -> str:
         "video can tell with a hook and a payoff. Prefer topics people already watch. "
         "You may also propose a fresh topic not in the lists if it is stronger. "
         + "Reply with ONLY the topic text, nothing else." + chr(10) + chr(10)
-        + "Trending headlines:" + chr(10) + chr(10).join(f"- {t}" for t in trends[:20]) + chr(10) + chr(10)
-        + "Candidate topics:" + chr(10) + chr(10).join(f"- {t}" for t in candidates)
+        + "Trending headlines:" + chr(10) + chr(10).join(f"- {t}" for t in trends[:8]) + chr(10) + chr(10)
+        + "Candidate topics:" + chr(10) + chr(10).join(f"- {t}" for t in topic_candidates)
     )
     for name, url, key, model, headers in llm._providers():
         try:
