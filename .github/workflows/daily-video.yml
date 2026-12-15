@@ -43,7 +43,7 @@ jobs:
           fetch-depth: 1
 
       - name: Restore buffer state (uploaded videos aur state agle din ke liye)
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
             ready
@@ -92,7 +92,7 @@ jobs:
 
       - name: Save buffer for tomorrow
         if: always()
-        uses: actions/cache@v4
+        uses: actions/cache/save@v4
         with:
           path: |
             ready

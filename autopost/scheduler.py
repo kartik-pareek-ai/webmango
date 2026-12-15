@@ -288,9 +288,10 @@ def top_up(target: int | None = None) -> int:
     target = target or buffer_target()
     made = 0
     tries = 0
-    while len(pending_videos()) + made < target and tries < target + 2:
+    while len(pending_videos()) < target and tries < target + 2:
         tries += 1
-        print(f"[buffer] building video {len(pending_videos()) + made + 1}/{target}...")
+        before = len(pending_videos())
+        print(f"[buffer] building video {before + 1}/{target}...")
         try:
             pipeline = config.get("PIPELINE", "dm").lower()
             if pipeline == "film":
@@ -301,9 +302,12 @@ def top_up(target: int | None = None) -> int:
                 anima_pipeline.build()
             else:
                 dm_pipeline.build()
-            made += 1
         except Exception as exc:  # noqa: BLE001 - ek build fail ho to din ruke nahi
             print(f"[buffer] build fail ({exc}); agla try...")
+        added = max(0, len(pending_videos()) - before)
+        made += added
+        if not added:
+            print("[buffer] build did not add a ready video; agla try...")
     print(f"[buffer] ready: {len(pending_videos())} unposted video(s) in buffer")
     return made
 
