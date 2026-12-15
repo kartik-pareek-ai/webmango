@@ -1,0 +1,13 @@
+name = "webmango-daily-dispatch"
+main = "src/index.mjs"
+compatibility_date = "2026-12-15"
+workers_dev = false
+
+[triggers]
+crons = ["*/5 1 * * *"]
+
+[vars]
+GITHUB_OWNER = "kartik-pareek-ai"
+GITHUB_REPO = "webmango"
+GITHUB_WORKFLOW = "daily-video.yml"
+GITHUB_REF = "main"
