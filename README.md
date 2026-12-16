@@ -113,12 +113,16 @@ Paper video alag se test karna ho to:
 python -m autopost.paper docmachine/videos/<slug>            # full video
 python -m autopost.paper docmachine/videos/<slug> --preview  # preview.mp4
 
+## Tests
+
+`python -m unittest discover -s tests -v` - 10 tests, no secrets needed (workflow crons, scheduler top-up, failed-build topic marking, weekly long no-repeat, LLM resilience).
+
 ## Cloud (roz wala asli system)
 
-- Repo: private GitHub repo, workflow .github/workflows/daily-video.yml.
+- Repo: public GitHub repo, workflow .github/workflows/daily-video.yml.
 - Schedule: 4 slots a day 07:00, 10:00, 14:00, 20:00 IST (cron 30 1, 30 4, 30 8, 30 14 * * * UTC). GitHub scheduled runs late aate hain ya drop ho jate hain, isliye extra slots fallback hain. Din me upload phir bhi ek hi (state check). Buffer target 3 videos.
 - Workflows total 4: daily-video, auto-icon-bot, demo-video, live-check.
-- Free plan: mahine me ~450 minutes lagte hain (limit ~2,000). Koi paisa nahi.
+- Public repo: GitHub Actions minutes unlimited for public repos. Koi paisa nahi.
 - PC band ho tab bhi chalega. Is repo ka PC wala scheduled task mat lagao jab cloud on ho - warna duplicate upload ho sakta hai.
 - Poori details: cloud/README.md.
 
