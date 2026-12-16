@@ -32,7 +32,7 @@ import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import config, dm_pipeline, learn
+from . import config, dm_pipeline, learn, research
 
 ROOT = config.ROOT
 READY = ROOT / "ready"
@@ -292,20 +292,23 @@ def top_up(target: int | None = None) -> int:
         tries += 1
         before = len(pending_videos())
         print(f"[buffer] building video {before + 1}/{target}...")
+        meta = None
         try:
             pipeline = config.get("PIPELINE", "dm").lower()
             if pipeline == "film":
                 from . import film_pipeline
-                film_pipeline.build()
+                meta = film_pipeline.build()
             elif pipeline == "anima":
                 from . import anima_pipeline
-                anima_pipeline.build()
+                meta = anima_pipeline.build()
             else:
-                dm_pipeline.build()
+                meta = dm_pipeline.build()
         except Exception as exc:  # noqa: BLE001 - ek build fail ho to din ruke nahi
             print(f"[buffer] build fail ({exc}); agla try...")
         added = max(0, len(pending_videos()) - before)
         made += added
+        if added and meta and meta.get("topic"):
+            research.mark_topic_used(meta["topic"])
         if not added:
             print("[buffer] build did not add a ready video; agla try...")
     print(f"[buffer] ready: {len(pending_videos())} unposted video(s) in buffer")
@@ -459,6 +462,7 @@ def catchup() -> int:
     if not owed or state.get("last_upload_day", "") == today_key:
         print("[catchup] no upload owed today")
         top_up()
+        _maybe_weekly_long()
         return 0
     code = _upload_day(state, today_key)
     top_up()
