@@ -112,6 +112,7 @@ jobs:
           for f in .last-run.txt buffer_state.json posted_log.json topics_used.txt learnings.json style_trials.json channel_lessons.json long_state.json; do
             [ -f "$f" ] && git add "$f"
           done
+          git add -A
           if git diff --cached --quiet; then
             echo "nothing to commit"
           else
