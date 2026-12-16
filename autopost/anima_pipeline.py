@@ -223,6 +223,7 @@ def _storyboard(topic: str, notes: str) -> dict:
 
 
 def build(topic: str | None = None) -> dict:
+    auto_picked = not topic
     if not topic:
         topic = research.pick_topic()
     print(f"[anima] topic: {topic}")
@@ -290,6 +291,8 @@ def build(topic: str | None = None) -> dict:
         "ready_dir": str(dest_dir),
     }
     (dest_dir / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+    if auto_picked:
+        research.mark_topic_used(topic)
     print(f"[anima] ready -> {dest_dir}")
     return meta
 

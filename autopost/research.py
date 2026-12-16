@@ -245,8 +245,16 @@ def _llm_pick(candidates: list[str], trends: list[str]) -> str:
             print(f"[research] LLM pick failed ({name} {model}): {exc}")
     return ""
 
+def mark_topic_used(topic: str) -> None:
+    """Mark a topic used only after its video is built successfully."""
+    _remember_topic(topic)
+
+
 def pick_topic() -> str:
-    """One unused topic: LLM choice from idea-bank + trends + queue, else random bank idea."""
+    """One unused topic: LLM choice from idea-bank + trends + queue, else random bank idea.
+
+    Caller marks the topic used after the video builds successfully.
+    """
     queue = _topic_queue()
     trends = fetch_trends()
     used = _used_set()
@@ -257,16 +265,13 @@ def pick_topic() -> str:
     picked = _llm_pick(candidates, trends)
     if picked:
         print(f"[research] picked: {picked}")
-        _remember_topic(picked)
         return picked
     if bank:
         topic, _src = random.choice(bank)
         print(f"[research] picked idea-bank: {topic[:60]}")
-        _remember_topic(topic)
         return topic
     if queue:
         print(f"[research] picked from queue: {queue[0]}")
-        _remember_topic(queue[0])
         return queue[0]
     topic = random.choice(EVERGREEN)
     print(f"[research] picked evergreen: {topic}")

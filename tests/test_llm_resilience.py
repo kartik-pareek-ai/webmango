@@ -1,9 +1,11 @@
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import requests
 
-from autopost import llm, research
+from autopost import config, llm, research
 
 
 class LLMResilienceTests(unittest.TestCase):
@@ -46,6 +48,24 @@ class LLMResilienceTests(unittest.TestCase):
         prompt = captured["prompt"]
         self.assertEqual(prompt.count("- Candidate topic number"), 12)
         self.assertEqual(prompt.count("- Trending headline number"), 8)
+
+
+class TopicUsageTests(unittest.TestCase):
+    def test_pick_topic_does_not_mark_until_video_success(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            used = Path(tmp) / "topics_used.txt"
+            with (
+                patch.object(config, "USED_TOPICS_FILE", used),
+                patch.object(research, "fetch_trends", return_value=[]),
+                patch.object(research, "_idea_bank", return_value=[]),
+                patch.object(research, "_topic_queue", return_value=[]),
+                patch.object(research, "_llm_pick", return_value="A fresh true story"),
+            ):
+                picked = research.pick_topic()
+                self.assertEqual(picked, "A fresh true story")
+                self.assertFalse(used.exists())
+                research.mark_topic_used(picked)
+                self.assertEqual(used.read_text(encoding="utf-8").strip(), "a fresh true story")
 
 
 if __name__ == "__main__":

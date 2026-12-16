@@ -369,6 +369,7 @@ def build_weekly_long() -> dict | None:
     shutil.copy(out, dest / out.name)
     meta["ready_dir"] = str(dest)
     (dest / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+    research.mark_topic_used(topic)
     print(f"[long] ready -> {dest}")
     return meta
 
