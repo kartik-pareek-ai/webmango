@@ -258,9 +258,10 @@ def build_mp4(vdir: Path, out_name: str | None = None, max_scenes: int | None = 
                 pass
         dur = max(2.6, dur + 0.74)
         total_dur += dur
-        # picture: 3 frames (stills -> slow zoom clip, tez nahi)
+        # picture: 3 frames (start/mid/end) -> slow zoom clip, tez nahi
         clip = clips / f"{sid}.mp4"
         if not clip.exists():
+            # Ek hi still par slow zoompan (3-frame xfade se safe aur halka).
             fp = stills / f"{sid}.jpg"
             _landscape_still(sc, i, len(flat), seed=11 + i * 7, progress=1.0).convert("RGB").save(fp, quality=90)
             z = (f"min(1+0.08*on/({max(int(dur*FPS),30)}),1.08)" if i % 2 == 0
