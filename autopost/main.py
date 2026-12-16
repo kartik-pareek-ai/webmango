@@ -59,17 +59,23 @@ def _cmd_run(args: argparse.Namespace) -> int:
 
 
 def _cmd_make_dm(args: argparse.Namespace) -> int:
+    auto_picked = not args.topic
     meta = dm_pipeline.build(args.topic or None, style=args.style)
+    if auto_picked:
+        research.mark_topic_used(meta.get("topic") or "")
     print(json.dumps({k: meta.get(k) for k in ("slug", "title", "video", "ready_dir")}, indent=2, ensure_ascii=False))
     return 0
 
 
 def _cmd_auto(args: argparse.Namespace) -> int:
+    auto_picked = not args.topic
     meta = dm_pipeline.build(args.topic or None, style=args.style)
     if not args.build_only:
         dm_pipeline.post(meta, args.privacy, not args.no_youtube, not args.no_instagram)
     else:
         print(f"[auto] build-only, video at {meta['video']}")
+    if auto_picked:
+        research.mark_topic_used(meta.get("topic") or "")
     return 0
 
 
