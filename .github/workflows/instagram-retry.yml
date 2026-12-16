@@ -52,7 +52,6 @@ jobs:
         run: |
           python - <<'PY'
           import json, os, sys
-          from pathlib import Path
           import requests
           sys.path.insert(0, os.getcwd())
           from autopost import config, scheduler, dm_pipeline
@@ -63,22 +62,24 @@ jobs:
           print("IG_USER_ID =", user_id)
           print("IG_API_VERSION =", version)
 
-          # 1. Simple read call on the Instagram Graph API
+          # 1. Simple read call on the Instagram Graph API (valid fields only)
           read_ok = False
           read_data = None
+          read_status = None
           try:
               r = requests.get(
                   "https://graph.facebook.com/%s/%s" % (version, user_id),
-                  params={"fields": "id,username,account_type,media_count", "access_token": token},
+                  params={"fields": "id,username,media_count", "access_token": token},
                   timeout=30,
               )
+              read_status = r.status_code
               try:
                   read_data = r.json()
               except Exception:
                   read_data = {"raw": r.text}
-              print("READ_HTTP_STATUS =", r.status_code)
+              print("READ_HTTP_STATUS =", read_status)
               print("READ_RESULT =", json.dumps(read_data, ensure_ascii=False))
-              read_ok = r.status_code < 400 and isinstance(read_data, dict) and "error" not in read_data
+              read_ok = read_status < 400 and isinstance(read_data, dict) and "error" not in read_data
           except Exception as e:
               print("READ_EXCEPTION =", repr(e))
               read_ok = False
