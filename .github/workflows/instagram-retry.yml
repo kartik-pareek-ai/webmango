@@ -1,0 +1,157 @@
+name: Instagram retry (one-off)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: "1"
+      PYTHONPATH: ${{ github.workspace }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Restore buffer state
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ready
+            .buffer_state.cache.json
+            topics_used.txt
+          key: reco-buffer-${{ github.run_id }}
+          restore-keys: |
+            reco-buffer-
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: cloud/requirements-cloud.txt
+
+      - name: Install Python deps
+        run: pip install -r cloud/requirements-cloud.txt
+
+      - name: Write secrets
+        env:
+          ENV_FILE: ${{ secrets.FACELESS_ENV }}
+        run: |
+          printf '%s' "$ENV_FILE" > .env
+          chmod 600 .env
+          grep -q IG_ACCESS_TOKEN .env && echo "env ok" || { echo "IG_ACCESS_TOKEN missing"; exit 1; }
+
+      - name: Read test + retry Instagram
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          import requests
+          sys.path.insert(0, os.getcwd())
+          from autopost import config, scheduler, dm_pipeline
+
+          version = config.get("IG_API_VERSION", "v26.0")
+          token = config.get("IG_ACCESS_TOKEN")
+          user_id = config.get("IG_USER_ID")
+          print("IG_USER_ID =", user_id)
+          print("IG_API_VERSION =", version)
+
+          # 1. Simple read call on the Instagram Graph API
+          read_ok = False
+          read_data = None
+          try:
+              r = requests.get(
+                  "https://graph.facebook.com/%s/%s" % (version, user_id),
+                  params={"fields": "id,username,account_type,media_count", "access_token": token},
+                  timeout=30,
+              )
+              try:
+                  read_data = r.json()
+              except Exception:
+                  read_data = {"raw": r.text}
+              print("READ_HTTP_STATUS =", r.status_code)
+              print("READ_RESULT =", json.dumps(read_data, ensure_ascii=False))
+              read_ok = r.status_code < 400 and isinstance(read_data, dict) and "error" not in read_data
+          except Exception as e:
+              print("READ_EXCEPTION =", repr(e))
+              read_ok = False
+
+          print("READ_OK =", read_ok)
+
+          if not read_ok:
+              print("API still blocked or read failed; skipping publish.")
+              raise SystemExit(0)
+
+          # 2. Find the buffered video that is pending on Instagram
+          metas = scheduler.ready_videos()
+          target = None
+          for m in metas:
+              posted = m.get("posted") or {}
+              if posted.get("youtube") and not posted.get("instagram") and not posted.get("instagram_gave_up"):
+                  target = m
+                  break
+          if target is None:
+              for m in metas:
+                  posted = m.get("posted") or {}
+                  if not posted.get("instagram") and not posted.get("instagram_gave_up"):
+                      target = m
+                      break
+          if target is None:
+              print("NO_PENDING_INSTAGRAM_VIDEO")
+              raise SystemExit(0)
+
+          print("RETRY_VIDEO_TITLE =", target.get("title"))
+          print("RETRY_VIDEO_SLUG =", target.get("slug"))
+          print("RETRY_VIDEO_POSTED =", json.dumps(target.get("posted"), ensure_ascii=False))
+
+          # to_youtube=False => YouTube is never touched (no duplicate)
+          result = dm_pipeline.post(target, "public", False, True)
+          posted = result.get("posted") or {}
+          print("POST_RESULT =", json.dumps(posted, ensure_ascii=False))
+          if posted.get("instagram"):
+              print("INSTAGRAM_MEDIA_ID =", posted["instagram"])
+              if scheduler._all_done(result):
+                  scheduler._record_posted(result)
+                  scheduler._remove_posted_video(result)
+                  print("CLEANUP_DONE = True")
+              else:
+                  scheduler._record_posted(result)
+                  print("STILL_PENDING_AFTER_RETRY")
+          else:
+              print("INSTAGRAM_STILL_FAILED =", posted.get("instagram_error"))
+          state = scheduler._load_state()
+          scheduler._save_state(state)
+          PY
+
+      - name: Save buffer for tomorrow
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ready
+            .buffer_state.cache.json
+            topics_used.txt
+          key: reco-buffer-${{ github.run_id }}
+
+      - name: Commit state
+        if: always()
+        run: |
+          date -u +"%Y-%m-%d %H:%M UTC" > .last-run.txt
+          git config user.name "reco-bot"
+          git config user.email "reco-bot@users.noreply.github.com"
+          for f in .last-run.txt buffer_state.json posted_log.json topics_used.txt; do
+            [ -f "$f" ] && git add "$f"
+          done
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "chore: instagram retry run $(date -u +%Y-%m-%d)"
+            git push
+          fi
