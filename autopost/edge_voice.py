@@ -11,7 +11,6 @@ a whole video's voice step drops from minutes to seconds on a GitHub runner.
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import json
 import subprocess
 import tempfile
@@ -97,7 +96,11 @@ def build(vdir: Path) -> int:
             stamp = f"{voice}|{sc_speed}|{say}"
             wav, js, txt = out / f"{sid}.wav", out / f"{sid}.json", out / f"{sid}.txt"
             if wav.exists() and js.exists() and txt.exists():
-                continue
+                try:
+                    if txt.read_text(encoding="utf-8") == stamp:
+                        continue
+                except OSError:
+                    pass
             mp3 = Path(tmp) / f"{sid}.mp3"
             words, sentences = asyncio.run(_speak(say, voice, _rate(sc_speed), mp3))
             if not words and sentences:
@@ -117,7 +120,6 @@ def build(vdir: Path) -> int:
             dur = _to_wav(mp3, wav)
             mp3.unlink(missing_ok=True)
             js.write_text(json.dumps({"dur": round(dur, 3), "words": words}), encoding="utf-8")
-            h = hashlib.md5(stamp.encode("utf-8")).hexdigest()[:16]
             txt.write_text(stamp)
             made += 1
             print(f"[voice] {sid} edge-tts {dur:.1f}s {len(words)} words")

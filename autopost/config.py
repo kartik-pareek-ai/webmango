@@ -43,6 +43,11 @@ def language() -> str:
     return get("CONTENT_LANGUAGE", "english").lower()
 
 
+def youtube_privacy() -> str:
+    value = get("YT_PRIVACY", "public").lower()
+    return value if value in {"public", "unlisted", "private"} else "public"
+
+
 def voice() -> str:
     configured = get("TTS_VOICE")
     if configured:

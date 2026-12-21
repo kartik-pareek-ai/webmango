@@ -94,8 +94,6 @@ def main() -> None:
         }
     )
     token = long["access_token"]
-    with open("ig_token.tmp", "w") as fh:
-        fh.write(token)
     print(f"long-lived token ok (expires in {long.get('expires_in')}s)")
 
     pages = requests.get(

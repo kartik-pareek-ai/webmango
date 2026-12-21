@@ -111,6 +111,37 @@ def _all_done(meta: dict) -> bool:
     return all(_platform_done(meta, p) for p in PLATFORMS)
 
 
+def _platform_uploaded_today(state: dict, platform: str, today_key: str) -> bool:
+    days = state.get("platform_days") or {}
+    return isinstance(days, dict) and days.get(platform) == today_key
+
+
+def _mark_platform_uploaded(state: dict, platform: str, today_key: str) -> None:
+    days = state.get("platform_days")
+    if not isinstance(days, dict):
+        days = {}
+    days[platform] = today_key
+    state["platform_days"] = days
+
+
+def _leftover_platforms(pending: list[dict]) -> set[str]:
+    """Atki hui platforms: jin videos ka ek platform ho chuka hai, doosra baaki hai."""
+    stuck: set[str] = set()
+    for meta in pending:
+        posted = meta.get("posted")
+        if posted is None:
+            # Purane meta me posted field nahi hota: tab purana behaviour rakho.
+            stuck.update(PLATFORMS)
+            continue
+        if not isinstance(posted, dict):
+            continue
+        if any(_platform_done(meta, p) for p in PLATFORMS):
+            for platform in PLATFORMS:
+                if not _platform_done(meta, platform):
+                    stuck.add(platform)
+    return stuck
+
+
 def _post_error(meta: dict) -> str:
     posted = meta.get("posted") or {}
     return " ".join(str(posted.get(f"{p}_error") or "") for p in PLATFORMS).strip()
@@ -382,13 +413,15 @@ def _maybe_weekly_learn(state: dict) -> None:
     _save_state(state)
 
 
-def _upload_day(state: dict, today_key: str) -> int:
+def _upload_day(state: dict, today_key: str, platforms=None) -> int:
     """Ek din ka upload: har platform par max 1 video.
 
     - YouTube: sabse purani video jis par YouTube baaki hai.
     - Instagram: sabse purani video jis par Instagram baaki hai.
       Isliye kal Instagram fail hua ho to aaj WAHI video Instagram par
       dobara jayegi, aur YouTube par aaj ki nayi video — dono atakti nahi.
+    - Agar ek platform par aaj upload ho chuka hai, use dobara nahi bhejte
+      (retry bhi sirf atki platform par hoti hai).
     - Video tabhi delete hoti hai jab DONO platform par upload ho jaye.
     """
     if not pending_videos():
@@ -396,13 +429,17 @@ def _upload_day(state: dict, today_key: str) -> int:
         top_up()
     posted_any = False
     last_slug = ""
-    for platform in PLATFORMS:
+    chosen = PLATFORMS if platforms is None else tuple(p for p in PLATFORMS if p in set(platforms))
+    for platform in chosen:
+        if _platform_uploaded_today(state, platform, today_key):
+            print(f"[upload] {platform}: aaj upload ho chuka, dobara nahi")
+            continue
         meta = _next_for(platform)
         if not meta:
             continue
         print(f"[upload] {platform}: {meta.get('title')}")
         try:
-            result = dm_pipeline.post(meta, "public", platform == "youtube", platform == "instagram")
+            result = dm_pipeline.post(meta, config.youtube_privacy(), platform == "youtube", platform == "instagram")
         except Exception as exc:  # noqa: BLE001 - ek file ki galti se din ruke nahi
             print(f"[upload] {platform} crash: {exc}")
             continue
@@ -410,6 +447,12 @@ def _upload_day(state: dict, today_key: str) -> int:
             _record_posted(result)
             posted_any = True
             last_slug = meta.get("slug", last_slug)
+            _mark_platform_uploaded(state, platform, today_key)
+            state["last_upload_day"] = today_key
+            state["last_upload_slug"] = last_slug
+            # Turant save karo: agar doosre platform me crash ho to bhi
+            # ye platform "aaj ho chuka" rahe aur duplicate na ho.
+            _save_state(state)
             print(f"[upload] {platform} done: {meta.get('title')}")
             if _all_done(result):
                 print("[upload] dono platform done, folder saaf kiya ja raha hai")
@@ -440,7 +483,11 @@ def _retry_pending_today(state: dict, today_key: str) -> int:
         state["retry_day"] = today_key
         state["retry_attempts"] = 0
     pend = pending_videos()
-    if not pend:
+    stuck = _leftover_platforms(pend)
+    stuck = {p for p in stuck if not _platform_uploaded_today(state, p, today_key)}
+    if not pend or not stuck:
+        # Buffer me sirf nayi (kabhi upload na hui) videos hain: same-day
+        # retry nahi, warna har fallback slot ek aur video upload kar dega.
         print("[catchup] no upload owed today")
         if state.get("retry_attempts"):
             state["retry_attempts"] = 0
@@ -453,7 +500,10 @@ def _retry_pending_today(state: dict, today_key: str) -> int:
     state["retry_attempts"] = attempts + 1
     _save_state(state)
     print(f"[catchup] aaj ka upload adhoora hai ({len(pend)} video); retry {attempts + 1}/{SAME_DAY_RETRY_LIMIT}")
-    code = _upload_day(state, today_key)
+    if stuck == set(PLATFORMS):
+        code = _upload_day(state, today_key)
+    else:
+        code = _upload_day(state, today_key, platforms=stuck)
     if code == 0 and not pending_videos():
         state["retry_attempts"] = 0
         _save_state(state)
@@ -530,21 +580,23 @@ def once() -> int:
         meta = dm_pipeline.build()
     print(f"[once] video ready: {meta.get('title')}")
     try:
-        result = dm_pipeline.post(meta, "public", True, True)
+        result = dm_pipeline.post(meta, config.youtube_privacy(), True, True)
     except Exception as exc:  # noqa: BLE001
         print(f"[once] upload crash: {exc}")
         return 1
     posted_any = False
+    today_key = datetime.now().strftime("%Y-%m-%d")
+    state = _load_state()
     for platform in PLATFORMS:
         if _platform_done(result, platform):
             _record_posted(result)
             posted_any = True
+            _mark_platform_uploaded(state, platform, today_key)
             print(f"[once] {platform} done: {meta.get('title')}")
     if _all_done(result):
         _remove_posted_video(result)
     if posted_any:
-        state = _load_state()
-        state["last_upload_day"] = datetime.now().strftime("%Y-%m-%d")
+        state["last_upload_day"] = today_key
         _save_state(state)
     return 0
 

@@ -335,7 +335,7 @@ def build_demo(upload: bool = False) -> dict:
         from . import youtube
         vid = youtube.upload(out, script["title"],
                              script["hook"] + "\n\nMade with free tools.",
-                             script["tags"], privacy="public")
+                             script["tags"], privacy=config.youtube_privacy())
         result["youtube_id"] = vid
         print(f"[long] demo uploaded: {vid}")
     return result
@@ -401,7 +401,7 @@ def maybe_long(state_path: Path | None = None) -> dict | None:
     video = Path(meta["ready_dir"]) / f"{meta['slug']}.mp4"
     vid = youtube.upload(video, meta["title"],
                          (meta.get("hook") or "") + "\n\nMade with free tools.",
-                         meta.get("tags") or [], privacy="public")
+                         meta.get("tags") or [], privacy=config.youtube_privacy())
     print(f"[long] uploaded: {vid}")
     state["uploaded_days"] = sorted(set((state.get("uploaded_days") or []) + [today.isoformat()]))
     state["last"] = {"day": today.isoformat(), "youtube_id": vid, "title": meta["title"]}
