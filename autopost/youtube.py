@@ -48,7 +48,7 @@ def _client_config() -> dict:
     )
 
 
-def get_service(interactive: bool = True):
+def get_service(interactive: bool = False):
     creds = None
     if config.YT_TOKEN.exists():
         creds = Credentials.from_authorized_user_file(str(config.YT_TOKEN), SCOPES)
@@ -84,7 +84,7 @@ def get_service(interactive: bool = True):
 
 
 def upload(video: Path, title: str, description: str, tags: list[str], privacy: str = "public") -> str:
-    service = get_service()
+    service = get_service(interactive=False)
     body = {
         "snippet": {
             "title": title[:100],

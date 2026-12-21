@@ -64,14 +64,20 @@ def _purge_blacklisted() -> None:
 
 def _load_state() -> dict:
     # Primary: buffer_state.json (git committed hai, har run me).
-    # Cache file ab nahi aata, lekin purana cache wali file backup hai.
+    # Cache file backup hai. Jo file nayi hai (mtime) use karo, taaki
+    # ek stale committed state kisi fresh cached state ko overwrite na kare.
+    candidates = []
     for path in (STATE_FILE, ROOT / ".buffer_state.cache.json"):
         if path.exists():
             try:
-                return json.loads(path.read_text(encoding="utf-8"))
+                data = json.loads(path.read_text(encoding="utf-8"))
+                candidates.append((path.stat().st_mtime, data))
             except Exception:  # noqa: BLE001
                 continue
-    return {}
+    if not candidates:
+        return {}
+    candidates.sort(key=lambda item: item[0])
+    return candidates[-1][1]
 
 
 def _save_state(state: dict) -> None:
@@ -528,15 +534,18 @@ def once() -> int:
     except Exception as exc:  # noqa: BLE001
         print(f"[once] upload crash: {exc}")
         return 1
+    posted_any = False
     for platform in PLATFORMS:
         if _platform_done(result, platform):
             _record_posted(result)
+            posted_any = True
             print(f"[once] {platform} done: {meta.get('title')}")
     if _all_done(result):
         _remove_posted_video(result)
-    state = _load_state()
-    state["last_upload_day"] = datetime.now().strftime("%Y-%m-%d")
-    _save_state(state)
+    if posted_any:
+        state = _load_state()
+        state["last_upload_day"] = datetime.now().strftime("%Y-%m-%d")
+        _save_state(state)
     return 0
 
 
@@ -549,6 +558,9 @@ def tick(force: bool = False) -> int:
     due = force or (last_day != today_key and now.weekday() in upload_days()
                     and (now.hour, now.minute) >= (upload_hour(), upload_minute()))
     if not due:
+        # Aaj ka upload ho chuka ho par koi platform atka ho, to usi din retry karo.
+        if last_day == today_key and pending_videos():
+            return _retry_pending_today(state, today_key)
         print(f"[tick] no upload due now (next slot {next_slot(now)})")
         return 0
     return _upload_day(state, today_key)

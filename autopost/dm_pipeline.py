@@ -1409,7 +1409,7 @@ def post(meta: dict, privacy: str = "public", to_youtube: bool = True, to_instag
     description = f"{meta.get('hook', '')}\n\nMade with free tools."
     caption = meta.get("caption") or f"{meta.get('hook', '')}\n\n{' '.join(meta.get('hashtags', []))}"
     posted = dict(meta.get("posted") or {})
-    if to_youtube and not posted.get("youtube"):
+    if to_youtube and not posted.get("youtube") and not posted.get("youtube_gave_up"):
         try:
             posted["youtube"] = youtube.upload(video, title, description, meta.get("tags", []), privacy)
             posted.pop("youtube_error", None)
@@ -1421,7 +1421,7 @@ def post(meta: dict, privacy: str = "public", to_youtube: bool = True, to_instag
             if fails >= MAX_PLATFORM_ATTEMPTS:
                 posted["youtube_gave_up"] = True
                 print(f"[dm][youtube] {fails} baar fail — is video ke liye YouTube band")
-    if to_instagram and not posted.get("instagram"):
+    if to_instagram and not posted.get("instagram") and not posted.get("instagram_gave_up"):
         try:
             posted["instagram"] = instagram.publish_reel(video, caption)
             posted.pop("instagram_error", None)
