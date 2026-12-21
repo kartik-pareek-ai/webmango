@@ -100,5 +100,67 @@ class CatchupWeeklyLongTests(unittest.TestCase):
         build.assert_not_called()
 
 
+
+class SameDayRetryTests(unittest.TestCase):
+    def _run(self, state, pending, upload_code=0, pending_after=None):
+        today = datetime.now().strftime("%Y-%m-%d")
+        have = {"pending": list(pending)}
+        after = list(pending) if pending_after is None else list(pending_after)
+        calls = []
+
+        def upload(st, day):
+            calls.append(day)
+            have["pending"] = list(after)
+            return upload_code
+
+        with (
+            patch.object(scheduler, "_load_state", return_value=state),
+            patch.object(scheduler, "_purge_blacklisted"),
+            patch.object(scheduler, "_maybe_weekly_learn"),
+            patch.object(scheduler, "_weekly_analytics"),
+            patch.object(scheduler, "_owed_upload_days", return_value=[today]),
+            patch.object(scheduler, "pending_videos", side_effect=lambda: have["pending"]),
+            patch.object(scheduler, "buffer_target", return_value=3),
+            patch.object(scheduler, "top_up", return_value=0),
+            patch.object(scheduler, "_maybe_weekly_long"),
+            patch.object(scheduler, "_save_state"),
+            patch.object(scheduler, "_upload_day", side_effect=upload),
+        ):
+            code = scheduler.catchup()
+        return code, calls, state
+
+    def test_retries_leftover_instagram_after_youtube_posted_today(self):
+        today = datetime.now().strftime("%Y-%m-%d")
+        state = {"last_upload_day": today}
+        code, calls, state = self._run(state, [{"slug": "usb-plug"}], pending_after=[])
+        self.assertEqual(code, 0)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(state["retry_attempts"], 0)
+
+    def test_retry_limit_stops_same_day_attempts(self):
+        today = datetime.now().strftime("%Y-%m-%d")
+        state = {"last_upload_day": today, "retry_day": today,
+                 "retry_attempts": scheduler.SAME_DAY_RETRY_LIMIT}
+        code, calls, _ = self._run(state, [{"slug": "usb-plug"}])
+        self.assertEqual(code, 0)
+        self.assertEqual(calls, [])
+
+    def test_failed_retry_is_counted_and_reported(self):
+        today = datetime.now().strftime("%Y-%m-%d")
+        state = {"last_upload_day": today}
+        code, calls, state = self._run(state, [{"slug": "usb-plug"}], upload_code=1)
+        self.assertEqual(code, 1)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(state["retry_attempts"], 1)
+
+    def test_new_day_resets_retry_counter(self):
+        today = datetime.now().strftime("%Y-%m-%d")
+        state = {"last_upload_day": today, "retry_day": "2000-01-01",
+                 "retry_attempts": scheduler.SAME_DAY_RETRY_LIMIT}
+        code, calls, state = self._run(state, [{"slug": "usb-plug"}], pending_after=[])
+        self.assertEqual(code, 0)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(state["retry_attempts"], 0)
+
 if __name__ == "__main__":
     unittest.main()
