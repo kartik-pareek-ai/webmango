@@ -50,7 +50,9 @@ jobs:
         with:
           path: |
             ready
+            buffer_state.json
             .buffer_state.cache.json
+            posted_log.json
             topics_used.txt
           key: reco-buffer-${{ github.run_id }}
           restore-keys: |
@@ -99,7 +101,9 @@ jobs:
         with:
           path: |
             ready
+            buffer_state.json
             .buffer_state.cache.json
+            posted_log.json
             topics_used.txt
           key: reco-buffer-${{ github.run_id }}
 
