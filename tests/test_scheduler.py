@@ -162,5 +162,80 @@ class SameDayRetryTests(unittest.TestCase):
         self.assertEqual(len(calls), 1)
         self.assertEqual(state["retry_attempts"], 0)
 
+class SameDayNoDuplicateTests(unittest.TestCase):
+    def test_fresh_buffer_does_not_trigger_retry_after_daily_upload(self):
+        today = datetime.now().strftime("%Y-%m-%d")
+        state = {
+            "last_upload_day": today,
+            "platform_days": {"youtube": today, "instagram": today},
+        }
+        fresh = [{"slug": "buffer-next", "posted": {}}]
+        with (
+            patch.object(scheduler, "_load_state", return_value=state),
+            patch.object(scheduler, "_purge_blacklisted"),
+            patch.object(scheduler, "_maybe_weekly_learn"),
+            patch.object(scheduler, "_weekly_analytics"),
+            patch.object(scheduler, "_owed_upload_days", return_value=[today]),
+            patch.object(scheduler, "pending_videos", return_value=fresh),
+            patch.object(scheduler, "buffer_target", return_value=3),
+            patch.object(scheduler, "top_up", return_value=0),
+            patch.object(scheduler, "_maybe_weekly_long"),
+            patch.object(scheduler, "_save_state"),
+            patch.object(scheduler, "_upload_day") as upload,
+        ):
+            code = scheduler.catchup()
+        self.assertEqual(code, 0)
+        upload.assert_not_called()
+
+    def test_upload_day_does_not_reupload_on_platform_done_today(self):
+        today = datetime.now().strftime("%Y-%m-%d")
+        partial = {"slug": "a", "title": "A", "posted": {"youtube": "yt-1"}}
+        fresh = {"slug": "b", "title": "B", "posted": {}}
+        videos = [partial, fresh]
+        state = {"last_upload_day": today, "platform_days": {"youtube": today}}
+        calls = []
+
+        def fake_post(meta, privacy, to_youtube, to_instagram):
+            calls.append((meta["slug"], to_youtube, to_instagram, privacy))
+            if to_instagram:
+                meta["posted"]["instagram"] = "ig-1"
+            return meta
+
+        with (
+            patch.object(scheduler, "ready_videos", side_effect=lambda: videos),
+            patch.object(
+                scheduler,
+                "pending_videos",
+                side_effect=lambda: [m for m in videos if not scheduler._all_done(m)],
+            ),
+            patch.object(scheduler.dm_pipeline, "post", side_effect=fake_post),
+            patch.object(scheduler, "_record_posted"),
+            patch.object(scheduler, "_remove_posted_video"),
+            patch.object(scheduler, "_save_state"),
+        ):
+            code = scheduler._upload_day(state, today)
+
+        self.assertEqual(code, 0)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0][0], "a")
+        self.assertFalse(calls[0][1])
+        self.assertTrue(calls[0][2])
+        self.assertEqual(state["platform_days"].get("instagram"), today)
+
+    def test_retry_pending_targets_only_unfinished_platform(self):
+        today = datetime.now().strftime("%Y-%m-%d")
+        state = {"last_upload_day": today, "platform_days": {"youtube": today}}
+        partial = [{"slug": "a", "posted": {"youtube": "yt-1"}}]
+        with (
+            patch.object(scheduler, "pending_videos", return_value=partial),
+            patch.object(scheduler, "_save_state"),
+            patch.object(scheduler, "_upload_day", return_value=0) as upload,
+        ):
+            code = scheduler._retry_pending_today(state, today)
+        self.assertEqual(code, 0)
+        upload.assert_called_once()
+        self.assertEqual(upload.call_args.kwargs.get("platforms"), {"instagram"})
+
+
 if __name__ == "__main__":
     unittest.main()

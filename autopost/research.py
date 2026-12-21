@@ -90,8 +90,13 @@ def _used_set() -> set[str]:
 def _is_used(text: str, used: set[str]) -> bool:
     """Exact ya first-6-words match — LLM kabhi candidate ko thoda paraphrase karta hai."""
     n = _norm(text)
+    if not n:
+        return False
     head = " ".join(n.split()[:6])
-    for u in used:
+    for raw in used:
+        u = _norm(raw)
+        if not u:
+            continue
         if n == u or (head and head in u) or (u and u in n):
             return True
     return False

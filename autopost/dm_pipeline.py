@@ -1409,6 +1409,18 @@ def post(meta: dict, privacy: str = "public", to_youtube: bool = True, to_instag
     description = f"{meta.get('hook', '')}\n\nMade with free tools."
     caption = meta.get("caption") or f"{meta.get('hook', '')}\n\n{' '.join(meta.get('hashtags', []))}"
     posted = dict(meta.get("posted") or {})
+    ready_dir = Path(meta.get("ready_dir") or video.parent)
+
+    def _save_meta() -> None:
+        # Har platform ke result ko turant disk par likho, taaki beech me
+        # crash/timeout ho to agle run me duplicate upload na ho.
+        meta["posted"] = posted
+        try:
+            meta_file = ready_dir / "meta.json"
+            meta_file.write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+        except Exception:  # noqa: BLE001
+            pass
+
     if to_youtube and not posted.get("youtube") and not posted.get("youtube_gave_up"):
         try:
             posted["youtube"] = youtube.upload(video, title, description, meta.get("tags", []), privacy)
@@ -1421,6 +1433,7 @@ def post(meta: dict, privacy: str = "public", to_youtube: bool = True, to_instag
             if fails >= MAX_PLATFORM_ATTEMPTS:
                 posted["youtube_gave_up"] = True
                 print(f"[dm][youtube] {fails} baar fail — is video ke liye YouTube band")
+        _save_meta()
     if to_instagram and not posted.get("instagram") and not posted.get("instagram_gave_up"):
         try:
             posted["instagram"] = instagram.publish_reel(video, caption)
@@ -1433,13 +1446,8 @@ def post(meta: dict, privacy: str = "public", to_youtube: bool = True, to_instag
             if fails >= MAX_PLATFORM_ATTEMPTS:
                 posted["instagram_gave_up"] = True
                 print(f"[dm][instagram] {fails} baar fail — is video ke liye Instagram band")
-    meta["posted"] = posted
-    ready_dir = Path(meta.get("ready_dir") or video.parent)
-    try:
-        meta_file = ready_dir / "meta.json"
-        meta_file.write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
-    except Exception:  # noqa: BLE001
-        pass
+        _save_meta()
+    _save_meta()
     # Auto-cleanup safety: agar dono platform par upload fail hua to file rakho.
     # Success par scheduler purani video folder hata dega (space saaf rahega).
     return meta

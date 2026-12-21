@@ -83,7 +83,7 @@ jobs:
           printf '%s' "$YT_TOKEN" > youtube_token.json
           printf '%s' "$YT_SECRET" > youtube_client_secret.json
           chmod 600 .env youtube_token.json youtube_client_secret.json
-          grep -q NVIDIA_API_KEY .env && echo "env ok" || { echo "FACELESS_ENV secret missing NVIDIA_API_KEY"; exit 1; }
+          grep -Eq '^(NVIDIA_API_KEY|OPENROUTER_API_KEY|GROQ_API_KEY|GEMINI_API_KEY)=.+' .env && echo "env ok" || { echo "FACELESS_ENV secret missing an LLM API key"; exit 1; }
 
       - name: Run (catchup / build)
         env:

@@ -200,12 +200,18 @@ def _clean_text(value: object) -> str:
 
 def _normalise(script: dict) -> dict:
     """Guarantees one scene per narration line, whatever the model returned."""
-    raw_lines = script.get("lines") or []
+    raw_lines = script.get("lines")
+    if isinstance(raw_lines, str):
+        raw_lines = [raw_lines]
+    elif not isinstance(raw_lines, list):
+        raw_lines = []
     lines = [_clean_text(line) for line in raw_lines if _clean_text(line)]
     if not lines:
         raise ValueError("model returned no narration lines")
 
-    raw_scenes = script.get("scenes") or []
+    raw_scenes = script.get("scenes")
+    if not isinstance(raw_scenes, list):
+        raw_scenes = []
     scenes: list[dict] = []
     for index, line in enumerate(lines):
         source = raw_scenes[index] if index < len(raw_scenes) and isinstance(raw_scenes[index], dict) else {}
@@ -221,7 +227,11 @@ def _normalise(script: dict) -> dict:
             }
         )
 
-    hashtags = script.get("hashtags") or []
+    hashtags = script.get("hashtags")
+    if isinstance(hashtags, str):
+        hashtags = re.split(r"[,\s]+", hashtags)
+    elif not isinstance(hashtags, list):
+        hashtags = []
     return {
         "title": _clean_text(script.get("title")) or lines[0],
         "lines": lines,

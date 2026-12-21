@@ -67,6 +67,10 @@ class TopicUsageTests(unittest.TestCase):
                 research.mark_topic_used(picked)
                 self.assertEqual(used.read_text(encoding="utf-8").strip(), "a fresh true story")
 
+    def test_used_topic_with_punctuation_is_not_picked_again(self):
+        used = {"india's first airmail flight in 1911 carried 6500 letters"}
+        self.assertTrue(research._is_used("India's first airmail flight in 1911", used))
+
 
 if __name__ == "__main__":
     unittest.main()
