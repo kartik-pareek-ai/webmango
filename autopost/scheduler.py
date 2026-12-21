@@ -90,6 +90,9 @@ VIDEOS_DIR = ROOT / "docmachine" / "videos"
 
 PLATFORMS = ("youtube", "instagram")
 
+# Aaj ka upload ho jane ke baad bhi atki platform ko itni baar dobara try karte hain.
+SAME_DAY_RETRY_LIMIT = 3
+
 
 def _platform_done(meta: dict, platform: str) -> bool:
     """Kya is platform par video ja chuki hai (ya retry chhod diya hai)?"""
@@ -409,12 +412,46 @@ def _upload_day(state: dict, today_key: str) -> int:
                 print(f"[upload] {platform} done, doosra platform pending — video rakhi")
         else:
             print(f"[upload] {platform} fail, agle run par dobara: {_post_error(result)}")
+            # Error aur attempt count posted_log.json me likho, taaki cache
+            # kho jaye to bhi pata rahe kaunsa platform atka hai.
+            _record_posted(result)
     if not posted_any:
         return 1
     state["last_upload_day"] = today_key
     state["last_upload_slug"] = last_slug
     _save_state(state)
     return 0
+
+
+def _retry_pending_today(state: dict, today_key: str) -> int:
+    """Aaj ka upload ho chuka ho par koi platform atka ho to use dobara bhejo.
+
+    Pehle sirf YouTube par video jaane se din "done" maan liya jaata tha aur
+    Instagram hamesha ke liye pending reh jaata tha. Ab aise mein din me
+    SAME_DAY_RETRY_LIMIT baar tak sirf atki platform dobara try hoti hai.
+    """
+    if state.get("retry_day") != today_key:
+        state["retry_day"] = today_key
+        state["retry_attempts"] = 0
+    pend = pending_videos()
+    if not pend:
+        print("[catchup] no upload owed today")
+        if state.get("retry_attempts"):
+            state["retry_attempts"] = 0
+            _save_state(state)
+        return 0
+    attempts = int(state.get("retry_attempts", 0) or 0)
+    if attempts >= SAME_DAY_RETRY_LIMIT:
+        print(f"[catchup] aaj ke retries khatam ({attempts}/{SAME_DAY_RETRY_LIMIT}); agle din dobara try hoga")
+        return 0
+    state["retry_attempts"] = attempts + 1
+    _save_state(state)
+    print(f"[catchup] aaj ka upload adhoora hai ({len(pend)} video); retry {attempts + 1}/{SAME_DAY_RETRY_LIMIT}")
+    code = _upload_day(state, today_key)
+    if code == 0 and not pending_videos():
+        state["retry_attempts"] = 0
+        _save_state(state)
+    return code
 
 
 def _weekly_analytics() -> None:
@@ -460,10 +497,14 @@ def catchup() -> int:
     _weekly_analytics()
     # Ek din mein max ek upload, chahe kitne din miss hue hon
     if not owed or state.get("last_upload_day", "") == today_key:
-        print("[catchup] no upload owed today")
+        code = 0
+        if state.get("last_upload_day", "") == today_key:
+            code = _retry_pending_today(state, today_key)
+        else:
+            print("[catchup] no upload owed today")
         top_up()
         _maybe_weekly_long()
-        return 0
+        return code
     code = _upload_day(state, today_key)
     top_up()
     _maybe_weekly_long()
