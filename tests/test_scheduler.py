@@ -149,9 +149,24 @@ class SameDayRetryTests(unittest.TestCase):
         today = datetime.now().strftime("%Y-%m-%d")
         state = {"last_upload_day": today}
         code, calls, state = self._run(state, [{"slug": "usb-plug"}], upload_code=1)
-        self.assertEqual(code, 1)
+        self.assertEqual(code, 0)
         self.assertEqual(len(calls), 1)
         self.assertEqual(state["retry_attempts"], 1)
+
+    def test_platform_upload_failure_does_not_fail_catchup(self):
+        today = datetime.now().strftime("%Y-%m-%d")
+        partial = {"slug": "a", "title": "A", "posted": {"instagram": "ig-1"}}
+        state = {"last_upload_day": today, "platform_days": {"instagram": today}}
+        with (
+            patch.object(scheduler, "ready_videos", return_value=[partial]),
+            patch.object(scheduler, "pending_videos", return_value=[partial]),
+            patch.object(scheduler.dm_pipeline, "post", return_value=partial),
+            patch.object(scheduler, "_record_posted"),
+            patch.object(scheduler, "_remove_posted_video"),
+            patch.object(scheduler, "_save_state"),
+        ):
+            code = scheduler._upload_day(state, today, platforms={"youtube"})
+        self.assertEqual(code, 0)
 
     def test_new_day_resets_retry_counter(self):
         today = datetime.now().strftime("%Y-%m-%d")
