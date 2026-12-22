@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from google.auth.transport.requests import Request
@@ -20,6 +21,20 @@ SCOPES = [
 
 class YouTubeError(RuntimeError):
     pass
+
+
+_SECRET_RE = re.compile(
+    r'("?(?:refresh_token|access_token|id_token|client_secret|token)"?\s*[:=]\s*"?)[^"&,\s}]+',
+    re.IGNORECASE,
+)
+
+
+def _safe_detail(exc: Exception, limit: int = 300) -> str:
+    """Asli error ka type + message, bina koi token/secret string ke."""
+    raw = f"{type(exc).__name__}: {exc}"
+    raw = _SECRET_RE.sub(r"\1***", raw)
+    raw = re.sub(r"\s+", " ", raw).strip()
+    return raw[:limit]
 
 
 def _client_config() -> dict:
@@ -66,7 +81,8 @@ def get_service(interactive: bool = False):
         except Exception as exc:  # purana token toota hai to re-auth maango
             if not interactive:
                 raise YouTubeError(
-                    "पुराना token काम नहीं कर रहा। PC पर एक बार "
+                    "पुराना token काम नहीं कर रहा "
+                    f"({_safe_detail(exc)}). PC पर एक बार "
                     "python -m autopost.main auth चलाओ।"
                 ) from exc
             raise
@@ -97,14 +113,17 @@ def upload(video: Path, title: str, description: str, tags: list[str], privacy: 
             "selfDeclaredMadeForKids": False,
         },
     }
-    media = MediaFileUpload(str(video), chunksize=8 * 1024 * 1024, resumable=True, mimetype="video/mp4")
-    request = service.videos().insert(part="snippet,status", body=body, media_body=media)
+    try:
+        media = MediaFileUpload(str(video), chunksize=8 * 1024 * 1024, resumable=True, mimetype="video/mp4")
+        request = service.videos().insert(part="snippet,status", body=body, media_body=media)
 
-    response = None
-    while response is None:
-        status, response = request.next_chunk()
-        if status:
-            print(f"[youtube] uploaded {int(status.progress() * 100)}%")
+        response = None
+        while response is None:
+            status, response = request.next_chunk()
+            if status:
+                print(f"[youtube] uploaded {int(status.progress() * 100)}%")
+    except Exception as exc:  # noqa: BLE001 - asli Google error log/posted_log me dikhao
+        raise YouTubeError(f"YouTube upload failed: {_safe_detail(exc)}") from exc
     video_id = response["id"]
     print(f"[youtube] live at https://youtube.com/shorts/{video_id}")
     return video_id
