@@ -85,7 +85,7 @@
     "slug": "islands-3-8-km-apart-different-days-20261221-073835",
     "posted": {
       "youtube_error": "पुराना token काम नहीं कर रहा। PC पर एक बार python -m autopost.main auth चलाओ।",
-      "youtube_fails": 2,
+      "youtube_fails": 3,
       "instagram": "18115571435235164"
     },
     "gave_up": [],
