@@ -465,7 +465,12 @@ def _upload_day(state: dict, today_key: str, platforms=None) -> int:
             # kho jaye to bhi pata rahe kaunsa platform atka hai.
             _record_posted(result)
     if not posted_any:
-        return 1
+        # Platform failure (token/quota/block) ek expected outcome hai: error
+        # posted_log.json me likha ja chuka hai aur agla run wahi platform
+        # dobara try karega. Workflow ko fail mat karo, warna har slot par
+        # run red dikhta hai jab tak user token refresh na kare.
+        print("[upload] koi platform upload nahi hua; agle run par dobara try hoga")
+        return 0
     state["last_upload_day"] = today_key
     state["last_upload_slug"] = last_slug
     _save_state(state)
@@ -560,11 +565,13 @@ def catchup() -> int:
             print("[catchup] no upload owed today")
         top_up()
         _maybe_weekly_long()
-        return code
-    code = _upload_day(state, today_key)
+        return 0
+    _upload_day(state, today_key)
     top_up()
     _maybe_weekly_long()
-    return code
+    # Upload fail (token/quota/block) workflow ko fail nahi karta; error
+    # posted_log.json me hai aur agla slot wahi platform dobara try karega.
+    return 0
 
 
 def once() -> int:
