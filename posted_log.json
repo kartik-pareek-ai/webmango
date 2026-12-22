@@ -84,8 +84,8 @@
     "title": "Islands 3.8 km Apart, Different Days!",
     "slug": "islands-3-8-km-apart-different-days-20261221-073835",
     "posted": {
-      "youtube_error": "पुराना token काम नहीं कर रहा। PC पर एक बार python -m autopost.main auth चलाओ।",
-      "youtube_fails": 3,
+      "youtube_error": "पुराना token काम नहीं कर रहा (RefreshError: ('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})). PC पर एक बार python -m autopost.main auth चलाओ।",
+      "youtube_fails": 4,
       "instagram": "18115571435235164"
     },
     "gave_up": [],
