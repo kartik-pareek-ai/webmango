@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15 03:34:48",
+  "updated_at": "2026-12-22 01:36:52",
   "best_practices": [
     "Hook in first 2 seconds: big title on screen + spoken question or surprise.",
     "One idea per scene. Screen text short (5-7 words), narration one sentence.",
@@ -18,8 +18,8 @@
       "atlas9x16": {
         "score": 75,
         "photo_scenes": 0,
-        "map_scenes": 2,
-        "stat_scenes": 3,
+        "map_scenes": 3,
+        "stat_scenes": 2,
         "has_follow": true,
         "reasons": [
           "no photo scene (0) — photos trust badhati hain",
@@ -27,8 +27,8 @@
           "stat/year/timeline hai (+7)",
           "last scene follow CTA (+8)"
         ],
-        "title": "Internet Comes to India",
-        "scenes": 9
+        "title": "How the Internet Reached India",
+        "scenes": 8
       },
       "cartoon9x16": {
         "score": 55,
@@ -41,7 +41,7 @@
           "stat/year/timeline hai (+7)",
           "last scene follow CTA (+8)"
         ],
-        "title": "Internet ka Safar: How It Reached India!",
+        "title": "How the Internet Came to India - Full Story!",
         "scenes": 6
       }
     },
