@@ -84,11 +84,20 @@
     "title": "Islands 3.8 km Apart, Different Days!",
     "slug": "islands-3-8-km-apart-different-days-20261221-073835",
     "posted": {
-      "youtube_error": "पुराना token काम नहीं कर रहा (RefreshError: ('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})). PC पर एक बार python -m autopost.main auth चलाओ।",
       "youtube_fails": 4,
-      "instagram": "18115571435235164"
+      "instagram": "18115571435235164",
+      "youtube": "WcFzjfBFxFM"
     },
     "gave_up": [],
     "uploaded_at": "2026-12-22 01:36:52"
+  },
+  {
+    "title": "Madras Clerk's 1729 Sparked Ramanujan's Legend",
+    "slug": "madras-clerk-s-1729-sparked-ramanujan-s-legend-20261221-074109",
+    "posted": {
+      "instagram": "18083854868732686"
+    },
+    "gave_up": [],
+    "uploaded_at": "2026-12-23 01:36:45"
   }
 ]
