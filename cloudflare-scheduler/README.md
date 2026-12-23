@@ -18,7 +18,7 @@ cannot guarantee either provider will never have an outage.
 Create a **fine-grained personal access token** on GitHub:
 
 1. Open https://github.com/settings/personal-access-tokens/new.
-2. Select `kartik-pareek-ai` as the resource owner.
+2. Select `kartikkparik` as the resource owner.
 3. Choose access to only the `webmango` repository.
 4. Grant `Actions` repository permission `Read and write`; no `Contents`
    permission is needed.

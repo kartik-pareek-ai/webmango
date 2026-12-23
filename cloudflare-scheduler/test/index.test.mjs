@@ -5,7 +5,7 @@ import worker from "../src/index.mjs";
 
 const env = {
   GITHUB_TOKEN: "test-token",
-  GITHUB_OWNER: "kartik-pareek-ai",
+  GITHUB_OWNER: "kartikkparik",
   GITHUB_REPO: "webmango",
   GITHUB_WORKFLOW: "daily-video.yml",
   GITHUB_REF: "main",
