@@ -116,7 +116,7 @@
     "slug": "india-s-moon-south-pole-landing-ignites-global-s-20261223-013651",
     "posted": {
       "instagram_error": "upload video: {'debug_info': {'retriable': False, 'type': 'ProcessingFailedError', 'message': 'Request processing failed'}}",
-      "instagram_fails": 2,
+      "instagram_fails": 3,
       "youtube": "kVXHTod5JI0"
     },
     "gave_up": [],
